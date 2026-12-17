@@ -4,3 +4,8 @@ proof/fresh-app/
 *.ansi
 *.tgz
 vendor/
+
+studio/web/dist/
+studio/e2e/screenshots/
+studio/test-results/
+studio/playwright-report/

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Db2 + Prisma demo studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/studio.css">
+</head>
+<body class="landing">
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Db2 + Prisma demo studio home"><span class="brand-mark">IBM</span><span>Db2 <b>+ Prisma demo studio</b></span></a>
+  <div class="topbar-right">
+    <span id="mode-badge" class="badge">Live mode</span>
+    <span id="db-pill" class="pill pill-off" role="status">Db2 not connected</span>
+  </div>
+</header>
+<main id="main">
+  <section class="hero">
+    <p class="eyebrow">IBM DB2 · PRISMA ORM</p>
+    <h1 id="landing-title">Db2 is now a database you can pick in Prisma.</h1>
+    <p class="intro" id="landing-intro">A small online bookshop, built step by step on a real Db2, in about ten minutes.</p>
+    <div class="cta">
+      <a class="btn btn-primary" id="present" href="/demo">Present the demo</a>
+    </div>
+  </section>
+  <section class="stories" aria-labelledby="stories-title">
+    <h2 id="stories-title">Choose a story</h2>
+    <div class="demo-grid">
+      <article class="demo-card">
+        <div class="card-top"><span class="framework">01 · PRISMA ORM</span><span class="duration">12 steps</span></div>
+        <h3 id="story-title"></h3>
+        <p id="story-text">Install, describe the data, create the tables, run a shop, change the business and read an existing database.</p>
+        <a class="launch" href="/demo">Open the story <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="demo-card soon" aria-label="Coming later">
+        <div class="card-top"><span class="framework">02 · DRIZZLE</span><span class="duration">later</span></div>
+        <h3>Drizzle ORM</h3>
+        <p>A second story for another popular tool is planned.</p>
+      </article>
+    </div>
+  </section>
+  <footer class="demo-footer">Fictional examples for demonstration only. Db2 is a separate service. The password stays in this computer's memory.</footer>
+</main>
+<script type="module" src="/dist/landing.js"></script>
+</body>
+</html>

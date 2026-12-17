@@ -96,7 +96,7 @@ function startShop(): Promise<void> {
         return;
       }
       shopRequests.push({ method: req.method!, url: req.url!, body });
-      if (req.url === '/' ) return void res.writeHead(200, { 'Content-Type': 'text/html' }).end('<h1>shop</h1>');
+      if (req.url === '/' ) return void res.writeHead(200, { 'Content-Type': 'text/html' }).end('<meta name="api-base" content="/api"><h1>shop</h1>');
       const requestId = `r${nextId}`;
       emit({ requestId, kind: 'request', title: `Browser asked: ${req.method} ${req.url!.replace('/api', '')}` });
       if (req.url === '/api/orders') {
@@ -287,6 +287,8 @@ describe('shop proxy and recording', () => {
   it('proxies the shop and says so plainly when it is not running', async () => {
     const res = await request(makeApp()).get('/shop/').expect(200);
     expect(res.text).toContain('shop');
+    // the page lives under /shop/, so its API calls are pointed at /shop/api
+    expect(res.text).toContain('content="/shop/api"');
     const dead = createServer({ runner: () => runner, webDir: web, shopPort: 1 });
     expect((await request(dead).get('/shop/api/books')).status).toBe(502);
   });
@@ -347,5 +349,16 @@ describe('bind address', () => {
     await new Promise((r) => server.on('listening', r));
     expect((server.address() as AddressInfo).address).toBe('127.0.0.1');
     server.close();
+  });
+});
+
+describe('step results', () => {
+  it('gives the result of a finished step and 404 before that', async () => {
+    const app = makeApp();
+    await request(app).get('/api/steps/install/result').expect(404);
+    runner.statuses.install = 'done';
+    const res = await request(app).get('/api/steps/install/result').expect(200);
+    expect(res.body.id).toBe('install');
+    await request(app).get('/api/steps/nope/result').expect(404);
   });
 });

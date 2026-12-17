@@ -196,6 +196,20 @@ export function createServer(opts: ServerOptions = {}): express.Express {
     else finish();
   });
 
+  // What a finished step produced (files, data). Only a step that is done has one.
+  app.get('/api/steps/:id/result', async (req, res) => {
+    const id = req.params.id;
+    if (!isStepId(id)) {
+      res.status(404).json({ code: 'unknown_step', message: `There is no step called "${id}".` });
+      return;
+    }
+    if (runner.status()[id] !== 'done') {
+      res.status(404).json({ code: 'no_result', message: 'This step has not finished yet.' });
+      return;
+    }
+    res.json(await runner.run(id)); // a finished step answers with its saved result
+  });
+
   app.post('/api/cleanup', async (_req, res) => {
     try {
       await runner.cleanup();
@@ -267,7 +281,11 @@ export function createServer(opts: ServerOptions = {}): express.Express {
         const parts: Buffer[] = [];
         upstream.on('data', (c: Buffer) => parts.push(c));
         upstream.on('end', () => {
-          const reply = Buffer.concat(parts);
+          let reply = Buffer.concat(parts);
+          // The shop page lives under /shop/, so its API calls must go to /shop/api (not to the studio's own /api).
+          if (/html/.test(String(upstream.headers['content-type']))) {
+            reply = Buffer.from(reply.toString('utf8').replace('name="api-base" content="/api"', 'name="api-base" content="/shop/api"'));
+          }
           const out: http.OutgoingHttpHeaders = { ...upstream.headers, 'content-length': String(reply.length) };
           for (const h of ['connection', 'keep-alive', 'transfer-encoding']) delete out[h];
           res.writeHead(upstream.statusCode ?? 502, out);
