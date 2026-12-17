@@ -28,7 +28,7 @@ You need the packed `prisma-ibm-db2` file at `vendor/prisma-ibm-db2-0.1.0.tgz` (
      db2-prisma-demo
    ```
 
-   Both parts matter. `127.0.0.1:` keeps the studio private to this computer. The `--add-host` line lets the "Db2 on this computer" box work.
+   To reach a Db2 that runs in another container on the same Podman network by name, add `--network podman --add-host=NAME:IP`. Both parts of the command above matter. `127.0.0.1:` keeps the studio private to this computer. The `--add-host` line lets the "Db2 on this computer" box work.
 
 4. **Health.** Wait up to 90 seconds for status 200.
 
