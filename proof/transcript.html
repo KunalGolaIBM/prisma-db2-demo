@@ -1,0 +1,179 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Prisma ORM 8 on IBM Db2: run from zero</title><style>
+body{margin:0;padding:32px;background:#e8ebef;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:22px;margin:0 0 4px}p.sub{margin:0 0 24px;color:#4b5563;font-size:14px}
+.panel{max-width:1040px;margin:0 0 24px;border-radius:10px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.18);background:#161b22}
+.panel header{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#2b313a;color:#d1d5db;font-size:13px;font-weight:600}
+.panel header i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.panel header i:nth-child(2){background:#febc2e}.panel header i:nth-child(3){background:#28c840;margin-right:8px}
+pre{margin:0;padding:16px 18px;color:#e6edf3;font:13px/1.5 ui-monospace,"SF Mono",Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+.b{font-weight:700}.g{color:#3fb950}.y{color:#d29922}.c{color:#58a6ff}
+</style></head><body><h1>Prisma ORM 8 on IBM Db2, run from zero</h1><p class="sub">Recorded 2026-12-17 11:28 UTC by proof/run-proof.sh on IBM Db2 12.1.6 (local container). Nothing edited.</p>
+<section class="panel" id="step-0"><header><i></i><i></i><i></i><span>1. A brand-new, empty Node.js project</span></header><pre>(package.json created)</pre></section>
+<section class="panel" id="step-1"><header><i></i><i></i><i></i><span>2. Install the Db2 package for Prisma, Prisma ORM 8, and IBM's Node.js driver</span></header><pre><span class="b g">$</span> npm install --silent ~/Projects/ORM/prisma-db2-demo/proof/prisma-ibm-db2-0.1.0.tgz @prisma/orm-framework@8.0.0-rc.28 @prisma/orm-family-sql@8.0.0-rc.28 @prisma/orm-toolchain@8.0.0-rc.28 ibm_db dotenv
+<span class="b g">$</span> npm install --silent -D prisma@8.0.0-rc.43 typescript @types/node
+<span class="b g">$</span> npm ls --depth=0
+fresh-app@1.0.0 ~/Projects/ORM/prisma-db2-demo/proof/fresh-app
++-- @prisma/orm-family-sql@8.0.0-rc.28
++-- @prisma/orm-framework@8.0.0-rc.28
++-- @prisma/orm-toolchain@8.0.0-rc.28
++-- @types/node@26.6.12
++-- dotenv@18.0.10
++-- ibm_db@4.1.1
++-- prisma-ibm-db2@0.1.0
++-- prisma@8.0.0-rc.43
+`-- typescript@7.0.2</pre></section>
+<section class="panel" id="step-2"><header><i></i><i></i><i></i><span>3. Prisma's own setup command, pointed at Db2</span></header><pre><span class="b g">$</span> npx prisma orm init --target prisma-ibm-db2 --authoring psl --skip-install --yes
+│  target:     prisma-ibm-db2
+│  authoring:  psl
+│  schema:     src/prisma/contract.prisma
+
+written
+├─ src/prisma/contract.prisma
+├─ prisma.config.ts
+├─ src/prisma/db.ts
+├─ prisma-8.md
+├─ .env.example
+├─ tsconfig.json
+├─ .gitignore
+├─ .gitattributes
+└─ package.json
+
+✔ Done. Open prisma-8.md to get started.
+→ Install the project dependencies with your package manager: prisma-ibm-db2@file:../prisma-ibm-db2-0.1.0.tgz, @prisma/orm-family-sql@8.0.0-rc.28, @prisma/orm-framework@8.0.0-rc.28, @prisma/orm-toolchain@8.0.0-rc.28, dotenv, ibm_db (and prisma@latest as development dependencies)
+→ Set DATABASE_URL in your environment (export it or add it to .env)
+→ Emit the contract: prisma contract emit
+→ Edit your schema at src/prisma/contract.prisma, then emit again
+→ Open prisma-8.md for a quick reference on writing your first typed query
+→ Set up the Prisma agent skills for your coding agent: prisma init
+src/prisma/contract.prisma
+prisma.config.ts
+src/prisma/db.ts
+prisma-8.md
+.env.example
+tsconfig.json
+.gitignore
+.gitattributes
+package.json
+
+--- src/prisma/contract.prisma (the data model, written once) ---
+// use prisma-8
+
+model User {
+  id    Int     @id @default(autoincrement())
+  email String  @unique
+  name  String?
+  posts Post[]
+}
+
+model Post {
+  id       Int     @id @default(autoincrement())
+  title    String
+  content  String?
+  author   User    @relation(fields: [authorId], references: [id])
+  authorId Int
+}</pre></section>
+<section class="panel" id="step-3"><header><i></i><i></i><i></i><span>4. Turn the data model into TypeScript types</span></header><pre><span class="b g">$</span> npx prisma contract emit
+▸ Resolving contract source...
+✔ Resolving contract source...
+▸ Emitting contract...
+✔ Emitting contract...
+│  contract:  src/prisma/contract.json
+│  types:     src/prisma/contract.d.ts
+
+✔ Emitted contract.json and contract.d.ts
+
+storageHash:  4da4661dfa4b1c47b1a7fa60c01e75a97edf283c1442e32a8136b2885525dacc
+profileHash:  c9919cb5d7b45579f54e9a762f6eebb9ddb91c766fbf94e2d3182a5d9e0134c7
+src/prisma/contract.json
+src/prisma/contract.d.ts</pre></section>
+<section class="panel" id="step-4"><header><i></i><i></i><i></i><span>5. Plan the database change (Prisma writes the Db2 SQL)</span></header><pre><span class="b g">$</span> npx prisma migration plan --name init
+│  contract:    src/prisma/contract.json
+│  migrations:  migrations/app
+│  name:        init
+
+✔ Planned 4 operation(s)
+ℹ No db ref set — planning from an empty database. Run db init, db update, or db sign if a database already exists.
+
+migrations/app/20261217T1026_init
+├─ Create table "Post"
+├─ Create table "User"
+├─ Create index "Post_authorId_idx_e47547ed" on "Post"
+└─ Add foreign key "Post_authorId_fkey" to "Post"
+
+from:       (baseline)
+to:         4da4661dfa4b1c47b1a7fa60c01e75a97edf283c1442e32a8136b2885525dacc
+app space:  migrations/app/20261217T1026_init
+
+ℹ DDL preview
+
+CREATE TABLE "Post" (
+  "authorId" INTEGER NOT NULL,
+  "content" VARCHAR(191),
+  "id" INTEGER NOT NULL GENERATED BY DEFAULT AS IDENTITY,
+  "title" VARCHAR(191) NOT NULL,
+  PRIMARY KEY ("id")
+);
+CREATE TABLE "User" (
+  "email" VARCHAR(191) NOT NULL,
+  "id" INTEGER NOT NULL GENERATED BY DEFAULT AS IDENTITY,
+  "name" VARCHAR(191),
+  PRIMARY KEY ("id"),
+  CONSTRAINT "User_email_key" UNIQUE ("email")
+);
+CREATE INDEX "Post_authorId_idx_e47547ed" ON "Post" ("authorId");
+ALTER TABLE "Post" ADD CONSTRAINT "Post_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User" ("id");
+
+→ Review migrations/app/20261217T1026_init
+→ Apply the migration: prisma db migrate
+migrations/app/20261217T1026_init</pre></section>
+<section class="panel" id="step-5"><header><i></i><i></i><i></i><span>6. Apply it to IBM Db2</span></header><pre><span class="b g">$</span> npx prisma db migrate --yes
+▸ Running migration plan across spaces
+✔ Running migration plan across spaces
+│  migrations:  migrations
+│  database:    db2://****:****@127.0.0.1:50001/TESTDB?CurrentSchema=PRISMA_PROOF
+
+✔ Applied 1 migration(s) (4 operation(s)) across 1 contract space(s)
+
+App space
+├─ Create table "Post"
+├─ Create table "User"
+├─ Create index "Post_authorId_idx_e47547ed" on "Post"
+├─ Add foreign key "Post_authorId_fkey" to "Post"
+└─ signed with contract 4da4661dfa4b1c47b1a7fa60c01e75a97edf283c1442e32a8136b2885525dacc
+
+✔ Advanced ref "db" → 4da4661dfa4b1c47b1a7fa60c01e75a97edf283c1442e32a8136b2885525dacc
+→ Check every space against the database: prisma migration status
+app	20261217T1026_init		4da4661dfa4b1c47b1a7fa60c01e75a97edf283c1442e32a8136b2885525dacc	4</pre></section>
+<section class="panel" id="step-6"><header><i></i><i></i><i></i><span>7. Type-check the app (TypeScript knows every table and column)</span></header><pre><span class="b g">$</span> npx tsc --noEmit --allowImportingTsExtensions -p .
+no type errors</pre></section>
+<section class="panel" id="step-7"><header><i></i><i></i><i></i><span>8. Run the app: create, read with relations, update, roll back, count</span></header><pre><span class="b g">$</span> node src/app.ts
+1. created users { ada: <span class="y">1</span>, linus: <span class="y">2</span> }
+2. users with their posts
+┌─────────┬────┬─────────┬──────────────────────────────────────────┐
+│ (index) │ id │ name    │ posts                                    │
+├─────────┼────┼─────────┼──────────────────────────────────────────┤
+│ 0       │ <span class="y">1</span>  │ <span class="g">'Ada'</span>   │ <span class="g">'Hello from Prisma on Db2 | Second post'</span> │
+│ 1       │ <span class="y">2</span>  │ <span class="g">'Linus'</span> │ <span class="g">'Kernel notes'</span>                           │
+└─────────┴────┴─────────┴──────────────────────────────────────────┘
+3. updated post { title: <span class="g">'Second post'</span>, content: <span class="g">'Edited on Db2'</span> }
+4. transaction rolled back: something went wrong
+   "Never saved" in the database? no
+5. aggregate { posts: <span class="y">3</span> }</pre></section>
+<section class="panel" id="step-8"><header><i></i><i></i><i></i><span>9. Ask Db2 directly, without Prisma, what is now stored</span></header><pre>server: DB2 v12.1.6.0
+┌─────────┬─────────────────────┬──────────────────────────────┐
+│ (index) │ TABLE               │ CREATE_TIME                  │
+├─────────┼─────────────────────┼──────────────────────────────┤
+│ 0       │ <span class="g">'Post'</span>              │ <span class="g">'2026-12-17 10:26:22.264389'</span> │
+│ 1       │ <span class="g">'User'</span>              │ <span class="g">'2026-12-17 10:26:22.380004'</span> │
+│ 2       │ <span class="g">'prisma_config'</span>     │ <span class="g">'2026-12-17 10:26:21.529372'</span> │
+│ 3       │ <span class="g">'prisma_ledger'</span>     │ <span class="g">'2026-12-17 10:26:21.851880'</span> │
+│ 4       │ <span class="g">'prisma_lock'</span>       │ <span class="g">'2026-12-17 10:26:20.788368'</span> │
+│ 5       │ <span class="g">'prisma_signatures'</span> │ <span class="g">'2026-12-17 10:26:21.201342'</span> │
+└─────────┴─────────────────────┴──────────────────────────────┘
+┌─────────┬────┬────────────────────────────┬─────────────────┬─────────┐
+│ (index) │ id │ title                      │ content         │ AUTHOR  │
+├─────────┼────┼────────────────────────────┼─────────────────┼─────────┤
+│ 0       │ <span class="y">1</span>  │ <span class="g">'Hello from Prisma on Db2'</span> │ <span class="g">'It works.'</span>     │ <span class="g">'Ada'</span>   │
+│ 1       │ <span class="y">2</span>  │ <span class="g">'Second post'</span>              │ <span class="g">'Edited on Db2'</span> │ <span class="g">'Ada'</span>   │
+│ 2       │ <span class="y">3</span>  │ <span class="g">'Kernel notes'</span>             │ <span class="b">null</span>            │ <span class="g">'Linus'</span> │
+└─────────┴────┴────────────────────────────┴─────────────────┴─────────┘</pre></section>
+<section class="panel" id="step-9"><header><i></i><i></i><i></i><span>Done</span></header><pre></pre></section></body></html>

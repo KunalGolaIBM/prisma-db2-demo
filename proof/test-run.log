@@ -1,0 +1,203 @@
+
+ RUN  v5.0.0-rc.2 ~/Projects/ORM/prisma-ibm-db2/packages/prisma-ibm-db2
+
+(node:92717) [PN_EXACT_NAME_BODY_COMPARISON] Warning: check "CK_CODE" uses map: with a SQL body. Drift detection compares the authored SQL text byte-for-byte against Postgres's reprinted form, which is only reliable when the text was captured by contract infer. For hand-authored definitions, use name: and let Prisma 8 manage the physical name; to migrate an adopted check to wire naming, replace map: with name: (keeping the body text unchanged) and apply the resulting rename migration.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92717) [PN_EXACT_NAME_BODY_COMPARISON] Warning: check "CK_CODE" uses map: with a SQL body. Drift detection compares the authored SQL text byte-for-byte against Postgres's reprinted form, which is only reliable when the text was captured by contract infer. For hand-authored definitions, use name: and let Prisma 8 manage the physical name; to migrate an adopted check to wire naming, replace map: with name: (keeping the body text unchanged) and apply the resulting rename migration.
+ ✓ test/contract-builder/psl-parity.test.ts (3 tests) 336ms
+ ✓ test/target/migrations/migrate.live.test.ts (5 tests) 13596ms
+   ✓ migrations against a live Db2 (5)
+     ✓ db init creates the tables and signs the database 3961ms
+     ✓ db update adds columns, makes a column NOT NULL and adds a relation, then REORGs 2434ms
+     ✓ db update rebuilds a table for a type change Db2 cannot make in place and keeps its rows 2329ms
+     ✓ db sign and db verify agree with the database 848ms
+     ✓ serves a client that checks the contract signature 2197ms
+ ✓ test/facade/extra-types.live.test.ts (4 tests) 13693ms
+   ✓ extra Db2 types end to end (live Db2) (4)
+     ✓ create returns every value exactly, and a read finds the row by each comparable type 435ms
+ ❯ test/facade/e2e.live.test.ts (12 tests | 1 failed) 20840ms
+   ❯ db2() client end to end (live Db2) (12)
+     ✓ creates rows through the ORM and reads them back with exact types 890ms
+     ✓ runs the first query of a client that was never connected explicitly 2109ms
+     × connects with a db2:// DATABASE_URL 6566ms
+     ✓ updates, filters, orders and limits 105ms
+     ✓ runs the SQL builder 19ms
+     ✓ includes related rows with a 1:N relation (bigint round trip) 122ms
+     ✓ commits a transaction and rolls one back 59ms
+     ✓ aggregates: count, sum, avg, min, max with exact result types 73ms
+     ✓ aggregates over no rows: count is 0 and the others are null 26ms
+     ✓ upserts: creates a missing row, then updates it on the same key 208ms
+     ✓ createAndCount with onConflict skip inserts only the rows that do not collide 224ms
+     ✓ deletes 75ms
+ ✓ test/target/migrations/renames.live.test.ts (6 tests) 21282ms
+   ✓ renames and data steps against a live Db2 (6)
+     ✓ stops before a rename that would break a view, and changes nothing 1363ms
+     ✓ renames a table and columns with keys, checks, indexes and foreign keys, and keeps the rows 3169ms
+     ✓ names the rows that stop the removal of an enum value from a required column 1384ms
+     ✓ runs a filled-in migration.ts again after a failure past a commit, converting the values once 2953ms
+     ✓ drops a field that --delete names 1510ms
+     ✓ renames a table that references itself when only its stored name changes 4066ms
+ ✓ test/target/migrations/checks.live.test.ts (2 tests) 7032ms
+   ✓ CHECK constraints against a live Db2 (2)
+     ✓ db init creates an enum column with its check, which db verify reads back 2879ms
+     ✓ db update replaces the check when the enum gains a member 1521ms
+ ✓ test/adapter/control-storage.live.test.ts (8 tests) 6837ms
+   ✓ Db2ControlAdapter signatures, ledger and lock (live Db2) (8)
+     ✓ creates the tables, and creating them again changes nothing 2226ms
+     ✓ inserts, reads, compares-and-swaps and upserts a signature 309ms
+     ✓ holds the signature lock until the transaction ends 2451ms
+ ✓ test/facade/returning-locks.live.test.ts (11 tests) 12662ms
+   ✓ RETURNING, row locks and isolation (live Db2) (11)
+     ✓ create returns the row as stored, database defaults included 473ms
+     ✓ forUpdate holds the rows it reads until the transaction ends 1248ms
+     ✓ forShare blocks writers 1137ms
+     ✓ Serializable keeps another session from inserting into a range it read 1188ms
+     ✓ LockTimeout in the connection string ends a wait for a lock 3250ms
+ ✓ test/facade/json-includes.live.test.ts (5 tests) 9927ms
+   ✓ includes with and without db.jsonAgg (live Db2) (5)
+     ✓ 1:n include returns every codec value exactly 1004ms
+ ✓ test/adapter/introspect.live.test.ts (5 tests) 2968ms
+   ✓ Db2ControlAdapter.introspect (live Db2) (5)
+     ✓ reads the primary key, unique constraint and identity column 587ms
+ ✓ test/driver/codecs.live.test.ts (20 tests) 4362ms
+ ✓ test/driver/transaction.live.test.ts (8 tests) 4264ms
+ ✓ test/target/migrations/planner-statements.test.ts (14 tests) 865ms
+(node:98277) [PN_EXACT_NAME_BODY_COMPARISON] Warning: check "NUMBER" uses map: with a SQL body. Drift detection compares the authored SQL text byte-for-byte against Postgres's reprinted form, which is only reliable when the text was captured by contract infer. For hand-authored definitions, use name: and let Prisma 8 manage the physical name; to migrate an adopted check to wire naming, replace map: with name: (keeping the body text unchanged) and apply the resulting rename migration.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/target/psl-infer/infer-psl-contract.test.ts (9 tests) 273ms
+ ✓ test/target/target.text-temporal-codecs.test.ts (32 tests) 13ms
+ ✓ test/target/target.psl-authoring.test.ts (22 tests) 6ms
+ ✓ test/target/target.extra-codecs.test.ts (15 tests) 9ms
+(node:98290) [PN_EXACT_NAME_BODY_COMPARISON] Warning: check "RATED" uses map: with a SQL body. Drift detection compares the authored SQL text byte-for-byte against Postgres's reprinted form, which is only reliable when the text was captured by contract infer. For hand-authored definitions, use name: and let Prisma 8 manage the physical name; to migrate an adopted check to wire naming, replace map: with name: (keeping the body text unchanged) and apply the resulting rename migration.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:98290) [PN_EXACT_NAME_BODY_COMPARISON] Warning: check "BUDGET_OK" uses map: with a SQL body. Drift detection compares the authored SQL text byte-for-byte against Postgres's reprinted form, which is only reliable when the text was captured by contract infer. For hand-authored definitions, use name: and let Prisma 8 manage the physical name; to migrate an adopted check to wire naming, replace map: with name: (keeping the body text unchanged) and apply the resulting rename migration.
+(node:98290) [PN_EXACT_NAME_BODY_COMPARISON] Warning: check "RATED" uses map: with a SQL body. Drift detection compares the authored SQL text byte-for-byte against Postgres's reprinted form, which is only reliable when the text was captured by contract infer. For hand-authored definitions, use name: and let Prisma 8 manage the physical name; to migrate an adopted check to wire naming, replace map: with name: (keeping the body text unchanged) and apply the resulting rename migration.
+ ✓ test/target/psl-infer/infer.live.test.ts (4 tests) 9605ms
+   ✓ contract infer against a live Db2 (4)
+     ✓ signs the database as it is, and verifies it in strict mode 1202ms
+     ✓ reads and writes the tables it found, VECTOR and XML columns and relations included 2399ms
+     ✓ adds a check written in the schema, and changes nothing else 1378ms
+ ✓ test/facade/json.live.test.ts (7 tests) 11944ms
+   ✓ Json fields (live Db2) (7)
+     ✓ adds a required Json column with an empty object in the rows the table has 3872ms
+ ✓ test/target/migrations/db2-rules.live.test.ts (4 tests) 10946ms
+   ✓ rules of Db2 that a contract does not know (live Db2) (4)
+     ✓ creates defaults in every spelling, names of 128 bytes and unique indexes, and verifies them 3186ms
+     ✓ keeps that through a rename of the column and a rebuild of the table 5575ms
+ ✓ test/facade/distinct-on-lateral.live.test.ts (3 tests) 12570ms
+ ✓ test/driver/text-temporal-codecs.live.test.ts (11 tests) 4233ms
+ ✓ test/adapter/ddl.live.test.ts (4 tests) 3412ms
+   ✓ Db2 DDL lowering (live Db2) (4)
+     ✓ creates tables with identity, defaults, keys and a foreign key 1074ms
+     ✓ guards CREATE TABLE IF NOT EXISTS so a second run changes nothing 307ms
+     ✓ adds, alters and drops columns, and REORG clears reorg-pending 718ms
+     ✓ adds and drops unique constraints, indexes and foreign keys 345ms
+ ✓ test/driver/parameter-binding.live.test.ts (10 tests) 3803ms
+ ✓ test/config/init.live.test.ts (2 tests) 5653ms
+   ✓ /init probe against a live Db2 (2)
+     ✓ reads the server version from a connection string 1267ms
+     ✓ reads the server version from a db2:// URL 4385ms
+ ✓ test/config/init.test.ts (11 tests) 5318ms
+   ✓ /init contribution (10)
+     ✓ fails the probe for an unreachable server 5066ms
+ ✓ test/driver/db2-driver.test.ts (26 tests) 19ms
+ ✓ test/contract-builder/typescript-contract.live.test.ts (3 tests) 8326ms
+ ✓ test/contract-builder/refusals.test.ts (10 tests) 159ms
+ ✓ test/facade/generated-values.live.test.ts (5 tests) 7793ms
+   ✓ database-generated values (live Db2) (5)
+     ✓ create without an id returns the identity value Db2 generated 580ms
+ ✓ test/contract-builder/client-types.test.ts (3 tests) 4ms
+ ✓ test/driver/query.live.test.ts (7 tests) 4263ms
+ ✓ test/driver/numeric-codecs.live.test.ts (4 tests) 3843ms
+ ✓ test/driver/connect.live.test.ts (6 tests) 7282ms
+   ✓ Integration: connect lifecycle (6)
+     ✓ SELECT 1 FROM sysibm.sysdummy1 returns one row with value 1 716ms
+     ✓ driver state is closed after close() 2005ms
+     ✓ query after close() throws DRIVER.NOT_CONNECTED 2001ms
+ ✓ test/db2.live.test.ts (1 test) 1238ms
+   ✓ live Db2 (1)
+     ✓ answers a query 1237ms
+ ✓ test/target/migrations/planner.test.ts (14 tests) 605ms
+ ✓ test/target/migrations/planner-checks.test.ts (5 tests) 258ms
+ ✓ test/config/emit.test.ts (5 tests) 257ms
+ ✓ test/adapter/returning.test.ts (11 tests) 5ms
+ ✓ test/adapter/control-adapter.introspect.test.ts (21 tests) 20ms
+ ✓ test/driver/isolation-level.test.ts (10 tests) 4ms
+ ✓ test/driver/code-page-process.live.test.ts (5 tests) 7827ms
+   ✓ text of a process without a UTF-8 locale (live Db2) (5)
+     ✓ is stored as UTF-8 when the client connects first 2597ms
+     ✓ is stored as UTF-8 when the control driver connects first 615ms
+     ✓ is stored as UTF-8 when the probe of init connects first 370ms
+     ✓ keeps a code page the environment sets 649ms
+     ✓ is stored wrongly when the application opened its own connection first 766ms
+ ✓ test/target/target.numeric-codecs.test.ts (13 tests) 8ms
+ ✓ test/adapter/control-adapter.descriptor.test.ts (6 tests) 7ms
+ ✓ test/adapter/locking.test.ts (7 tests) 5ms
+ ✓ test/config/define-config.test.ts (4 tests) 11ms
+ ✓ test/config/entrypoints.test.ts (5 tests) 5ms
+ ✓ test/adapter/json-includes.test.ts (16 tests) 6ms
+ ✓ test/adapter/adapter.test.ts (17 tests) 11ms
+ ✓ test/adapter/insert-defaults.test.ts (10 tests) 6ms
+ ✓ test/target/target.default-reading.test.ts (19 tests) 7ms
+ ✓ test/adapter/control-adapter.ddl.test.ts (7 tests) 11ms
+ ✓ test/adapter/parameter-order.live.test.ts (2 tests) 3273ms
+ ✓ test/target/target.json-codec.test.ts (5 tests) 9ms
+ ✓ test/driver/streaming.live.test.ts (4 tests) 6258ms
+   ✓ row streaming (live Db2) (4)
+     ✓ reads the first rows of a result far too large to hold, then stops 2419ms
+ ✓ test/target/migrations/migration-renames.test.ts (2 tests) 218ms
+ ✓ test/facade/static.test.ts (4 tests) 115ms
+ ✓ test/target/ddl.test.ts (5 tests) 5ms
+ ✓ test/facade/construct.test.ts (1 test) 10ms
+ ✓ test/facade/transaction-options.test.ts (8 tests) 16ms
+ ✓ test/target/aggregates.test.ts (4 tests) 4ms
+ ✓ test/config/connection-string.test.ts (12 tests) 4ms
+ ✓ test/adapter/adapter.profile.test.ts (4 tests) 6ms
+ ✓ test/adapter/distinct-on.test.ts (3 tests) 6ms
+ ✓ test/facade/lazy-native-module.test.ts (2 tests) 3ms
+ ✓ test/driver/client-code-page.live.test.ts (2 tests) 3267ms
+ ✓ test/driver/parameter-order.test.ts (3 tests) 2ms
+ ✓ test/config/create-namespace.test.ts (3 tests) 4ms
+ ✓ test/target/codec-types.test.ts (2 tests) 2ms
+ ✓ test/facade/entrypoints.test.ts (2 tests) 2ms
+ ✓ test/target/generator-functions.test.ts (2 tests) 2ms
+ ✓ test/smoke.test.ts (1 test) 2ms
+ ✓ test/target/target.basic.test.ts (1 test) 2ms
+ ✓ test/helpers/live.test.ts (1 test) 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/facade/e2e.live.test.ts > db2() client end to end (live Db2) > connects with a db2:// DATABASE_URL
+SqlQueryError: [IBM][CLI Driver][DB2/LINUXX8664] SQL0204N  "GOLA.e2e_users" is an undefined name.  SQLSTATE=42704
+
+ ❯ normalizeDb2Error src/driver/normalize-error.ts:104:12
+    102|
+    103|   if (isDb2SqlState(sqlState)) {
+    104|     return new SqlQueryError(coerced.message, {
+       |            ^
+    105|       cause: coerced,
+    106|       // biome-ignore lint/style/noNonNullAssertion: isDb2SqlState ver…
+ ❯ Db2Connection.query src/driver/db2-driver.ts:136:13
+ ❯ Db2Driver.query src/driver/db2-driver.ts:401:24
+ ❯ StatementActivityRunImpl.runQuery ../../node_modules/.pnpm/@prisma+orm-framework@8.0.0-rc.28_typescript@5.9.3/1-framework/1-core/framework-components/dist/runtime.mjs:832:21
+ ❯ Db2RuntimeImpl.streamDecodedRows ../../node_modules/.pnpm/@prisma+orm-family-sql@8.0.0-rc.28_@prisma+orm-framework@8.0.0-rc.28_typescript@5.9.3___8c2c876413166c7818fbe420df3195de/2-sql-family/5-runtime/dist/exports-BE0h6_uW.mjs:2291:54
+ ❯ ../../node_modules/.pnpm/@prisma+orm-family-sql@8.0.0-rc.28_@prisma+orm-framework@8.0.0-rc.28_typescript@5.9.3___8c2c876413166c7818fbe420df3195de/2-sql-family/5-runtime/dist/exports-BE0h6_uW.mjs:2358:6
+ ❯ streamStatementRows ../../node_modules/.pnpm/@prisma+orm-framework@8.0.0-rc.28_typescript@5.9.3/1-framework/1-core/framework-components/dist/runtime.mjs:739:3
+ ❯ generator ../../node_modules/.pnpm/@prisma+orm-family-sql@8.0.0-rc.28_@prisma+orm-framework@8.0.0-rc.28_typescript@5.9.3___8c2c876413166c7818fbe420df3195de/2-sql-family/5-runtime/dist/exports-BE0h6_uW.mjs:2351:5
+ ❯ generator ../../node_modules/.pnpm/@prisma+orm-family-sql@8.0.0-rc.28_@prisma+orm-framework@8.0.0-rc.28_typescript@5.9.3___8c2c876413166c7818fbe420df3195de/3-extensions/sql-orm-client/dist/index.mjs:929:20
+ ❯ ../../node_modules/.pnpm/@prisma+orm-framework@8.0.0-rc.28_typescript@5.9.3/1-framework/1-core/framework-components/dist/runtime.mjs:386:21
+
+Caused by: Error: [IBM][CLI Driver][DB2/LINUXX8664] SQL0204N  "GOLA.e2e_users" is an undefined name.  SQLSTATE=42704
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { error: '[ibm_db] SQL_ERROR', sqlcode: -204, sqlstate: '42S02' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 73 passed (74)
+      Tests  1 failed | 549 passed (550)
+   Start at  15:56:37
+   Duration  281.58s (tests 88%, import 11%, transform 1%)
+
+JSON report written to ~/Projects/ORM/prisma-db2-demo/proof/test-results.json
+EXIT 1
