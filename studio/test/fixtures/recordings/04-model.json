@@ -1,0 +1,31 @@
+{
+  "story": "bookshop",
+  "step": "model",
+  "recordedAt": "2026-12-17T10:00:00.000Z",
+  "db2Version": "12.1.0.0",
+  "packageSource": "tarball",
+  "versions": {
+    "node": "24.0.0"
+  },
+  "result": {
+    "id": "model",
+    "ok": true,
+    "startedAt": "2026-12-17T10:00:00.000Z",
+    "durationMs": 1000,
+    "output": [
+      {
+        "stream": "note",
+        "text": "$ npx prisma contract emit",
+        "at": 0
+      },
+      {
+        "stream": "stdout",
+        "text": "Emitted contract.json",
+        "at": 500
+      }
+    ],
+    "files": {
+      "src/prisma/contract.prisma": "model Author {\n  id Int @id @default(autoincrement())\n  name String\n}\n"
+    }
+  }
+}

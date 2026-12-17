@@ -6,6 +6,7 @@ proof/fresh-app/
 vendor/
 
 studio/web/dist/
+studio/dist-tour/
 studio/e2e/screenshots/
 studio/test-results/
 studio/playwright-report/

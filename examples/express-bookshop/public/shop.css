@@ -15,3 +15,7 @@ button { font: inherit; font-size: 14px; padding: 8px 14px; border: 0; border-ra
 button:hover { background: #0353e9; }
 #banner { padding: 12px 16px; border-radius: 4px; background: #d0e2ff; border-left: 4px solid var(--blue); }
 #banner.sorry { background: #fff1f1; border-left-color: #da1e28; }
+
+/* Tour mode: the one recorded click */
+button.click-here { outline: 3px solid #0f62fe; outline-offset: 2px; background: #edf5ff; font-weight: 600; }
+.click-label { color: #0043ce; }

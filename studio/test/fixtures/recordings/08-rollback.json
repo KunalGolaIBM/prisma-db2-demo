@@ -1,0 +1,191 @@
+{
+  "story": "bookshop",
+  "step": "rollback",
+  "recordedAt": "2026-12-17T10:00:00.000Z",
+  "db2Version": "12.1.0.0",
+  "packageSource": "tarball",
+  "versions": {
+    "node": "24.0.0"
+  },
+  "result": {
+    "id": "rollback",
+    "ok": true,
+    "startedAt": "2026-12-17T10:00:00.000Z",
+    "durationMs": 1000,
+    "output": []
+  },
+  "exchanges": [
+    {
+      "action": "GET /api/books",
+      "request": {
+        "method": "GET",
+        "path": "/api/books"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "books": [
+            {
+              "id": 1,
+              "title": "The Quiet Harbour",
+              "author": "Mira Okafor",
+              "priceCents": 1299,
+              "stock": 12
+            },
+            {
+              "id": 6,
+              "title": "The Last Copy",
+              "author": "Priya Raman",
+              "priceCents": 1999,
+              "stock": 1
+            }
+          ]
+        }
+      },
+      "activity": [
+        {
+          "id": 14,
+          "at": "2026-12-17T10:00:00.000Z",
+          "requestId": "r4",
+          "kind": "request",
+          "title": "Browser asked: GET /books"
+        },
+        {
+          "id": 15,
+          "at": "2026-12-17T10:00:00.000Z",
+          "requestId": "r4",
+          "kind": "prisma",
+          "title": "Prisma call",
+          "detail": "db.orm.Book.include(\"author\").orderBy(title).all()"
+        },
+        {
+          "id": 16,
+          "at": "2026-12-17T10:00:00.000Z",
+          "requestId": "r4",
+          "kind": "sql",
+          "title": "SELECT from Book",
+          "detail": "SELECT \"id\", \"title\" FROM \"Book\" ORDER BY \"title\" ASC",
+          "durationMs": 3,
+          "rows": 2
+        },
+        {
+          "id": 17,
+          "at": "2026-12-17T10:00:00.000Z",
+          "requestId": "r4",
+          "kind": "result",
+          "title": "Answered 200"
+        }
+      ]
+    },
+    {
+      "action": "POST /api/orders",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "customerEmail": "ada@example.com",
+          "lines": [
+            {
+              "bookId": 6,
+              "quantity": 3
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "code": "out_of_stock",
+          "available": 1
+        }
+      },
+      "activity": [
+        {
+          "id": 18,
+          "at": "2026-12-17T10:00:00.000Z",
+          "requestId": "r5",
+          "kind": "request",
+          "title": "Browser asked: POST /orders"
+        },
+        {
+          "id": 19,
+          "at": "2026-12-17T10:00:00.000Z",
+          "requestId": "r5",
+          "kind": "prisma",
+          "title": "Prisma call",
+          "detail": "db.orm.Order.create({ customer: \"ada@example.com\", lines: 1 })"
+        },
+        {
+          "id": 20,
+          "at": "2026-12-17T10:00:00.000Z",
+          "requestId": "r5",
+          "kind": "rollback",
+          "title": "Rolled back",
+          "detail": "Only 1 copy left"
+        }
+      ]
+    },
+    {
+      "action": "GET /api/books",
+      "request": {
+        "method": "GET",
+        "path": "/api/books"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "books": [
+            {
+              "id": 1,
+              "title": "The Quiet Harbour",
+              "author": "Mira Okafor",
+              "priceCents": 1299,
+              "stock": 12
+            },
+            {
+              "id": 6,
+              "title": "The Last Copy",
+              "author": "Priya Raman",
+              "priceCents": 1999,
+              "stock": 1
+            }
+          ]
+        }
+      },
+      "activity": [
+        {
+          "id": 21,
+          "at": "2026-12-17T10:00:00.000Z",
+          "requestId": "r6",
+          "kind": "request",
+          "title": "Browser asked: GET /books"
+        },
+        {
+          "id": 22,
+          "at": "2026-12-17T10:00:00.000Z",
+          "requestId": "r6",
+          "kind": "prisma",
+          "title": "Prisma call",
+          "detail": "db.orm.Book.include(\"author\").orderBy(title).all()"
+        },
+        {
+          "id": 23,
+          "at": "2026-12-17T10:00:00.000Z",
+          "requestId": "r6",
+          "kind": "sql",
+          "title": "SELECT from Book",
+          "detail": "SELECT \"id\", \"title\" FROM \"Book\" ORDER BY \"title\" ASC",
+          "durationMs": 3,
+          "rows": 2
+        },
+        {
+          "id": 24,
+          "at": "2026-12-17T10:00:00.000Z",
+          "requestId": "r6",
+          "kind": "result",
+          "title": "Answered 200"
+        }
+      ]
+    }
+  ]
+}

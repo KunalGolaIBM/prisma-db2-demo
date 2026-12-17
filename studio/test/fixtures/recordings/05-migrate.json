@@ -1,0 +1,61 @@
+{
+  "story": "bookshop",
+  "step": "migrate",
+  "recordedAt": "2026-12-17T10:00:00.000Z",
+  "db2Version": "12.1.0.0",
+  "packageSource": "tarball",
+  "versions": {
+    "node": "24.0.0"
+  },
+  "result": {
+    "id": "migrate",
+    "ok": true,
+    "startedAt": "2026-12-17T10:00:00.000Z",
+    "durationMs": 1000,
+    "output": [
+      {
+        "stream": "note",
+        "text": "$ npx prisma migration plan --name init",
+        "at": 0
+      },
+      {
+        "stream": "stdout",
+        "text": "CREATE TABLE \"Author\" (",
+        "at": 300
+      },
+      {
+        "stream": "stdout",
+        "text": "  \"id\" INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY,",
+        "at": 310
+      },
+      {
+        "stream": "stdout",
+        "text": "  \"name\" VARCHAR(191) NOT NULL",
+        "at": 320
+      },
+      {
+        "stream": "stdout",
+        "text": ");",
+        "at": 330
+      },
+      {
+        "stream": "stdout",
+        "text": "Applied 1 migration",
+        "at": 900
+      }
+    ],
+    "data": {
+      "schema": "DEMO_BOOKSHOP",
+      "tables": [
+        {
+          "name": "Author",
+          "columns": 2
+        },
+        {
+          "name": "Book",
+          "columns": 6
+        }
+      ]
+    }
+  }
+}

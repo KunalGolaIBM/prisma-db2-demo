@@ -1,0 +1,102 @@
+{
+  "story": "bookshop",
+  "step": "change",
+  "recordedAt": "2026-12-17T10:00:00.000Z",
+  "db2Version": "12.1.0.0",
+  "packageSource": "tarball",
+  "versions": {
+    "node": "24.0.0"
+  },
+  "result": {
+    "id": "change",
+    "ok": true,
+    "startedAt": "2026-12-17T10:00:00.000Z",
+    "durationMs": 1000,
+    "output": [
+      {
+        "stream": "note",
+        "text": "$ npx prisma migration plan --name add-rating",
+        "at": 0
+      },
+      {
+        "stream": "stdout",
+        "text": "ALTER TABLE \"Book\" ADD COLUMN \"rating\" INTEGER;",
+        "at": 400
+      },
+      {
+        "stream": "stdout",
+        "text": "Applied 1 migration",
+        "at": 800
+      }
+    ],
+    "files": {
+      "src/prisma/contract-v2.prisma": "model Book {\n  id Int @id\n  rating Int?\n}\n"
+    }
+  },
+  "exchanges": [
+    {
+      "action": "GET /api/books",
+      "request": {
+        "method": "GET",
+        "path": "/api/books"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "books": [
+            {
+              "id": 1,
+              "title": "The Quiet Harbour",
+              "author": "Mira Okafor",
+              "priceCents": 1299,
+              "stock": 12,
+              "rating": 5
+            },
+            {
+              "id": 6,
+              "title": "The Last Copy",
+              "author": "Priya Raman",
+              "priceCents": 1999,
+              "stock": 1,
+              "rating": 3
+            }
+          ]
+        }
+      },
+      "activity": [
+        {
+          "id": 25,
+          "at": "2026-12-17T10:00:00.000Z",
+          "requestId": "r7",
+          "kind": "request",
+          "title": "Browser asked: GET /books"
+        },
+        {
+          "id": 26,
+          "at": "2026-12-17T10:00:00.000Z",
+          "requestId": "r7",
+          "kind": "prisma",
+          "title": "Prisma call",
+          "detail": "db.orm.Book.include(\"author\").orderBy(title).all()"
+        },
+        {
+          "id": 27,
+          "at": "2026-12-17T10:00:00.000Z",
+          "requestId": "r7",
+          "kind": "sql",
+          "title": "SELECT from Book",
+          "detail": "SELECT \"id\", \"title\" FROM \"Book\" ORDER BY \"title\" ASC",
+          "durationMs": 3,
+          "rows": 2
+        },
+        {
+          "id": 28,
+          "at": "2026-12-17T10:00:00.000Z",
+          "requestId": "r7",
+          "kind": "result",
+          "title": "Answered 200"
+        }
+      ]
+    }
+  ]
+}

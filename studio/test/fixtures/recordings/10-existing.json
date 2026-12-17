@@ -1,0 +1,44 @@
+{
+  "story": "bookshop",
+  "step": "existing",
+  "recordedAt": "2026-12-17T10:00:00.000Z",
+  "db2Version": "12.1.0.0",
+  "packageSource": "tarball",
+  "versions": {
+    "node": "24.0.0"
+  },
+  "result": {
+    "id": "existing",
+    "ok": true,
+    "startedAt": "2026-12-17T10:00:00.000Z",
+    "durationMs": 1000,
+    "output": [
+      {
+        "stream": "note",
+        "text": "$ npx prisma contract infer --output src/prisma/inferred.prisma",
+        "at": 0
+      },
+      {
+        "stream": "stdout",
+        "text": "Wrote 2 models",
+        "at": 700
+      }
+    ],
+    "files": {
+      "src/prisma/inferred.prisma": "model Employee {\n  id Int @id\n}\n\nmodel Department {\n  id Int @id\n}\n"
+    },
+    "data": {
+      "schema": "DEMO_SAMPLE",
+      "tables": [
+        {
+          "name": "EMPLOYEE",
+          "columns": 14
+        },
+        {
+          "name": "DEPARTMENT",
+          "columns": 5
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "story": "bookshop",
+  "step": "install",
+  "recordedAt": "2026-12-17T10:00:00.000Z",
+  "db2Version": "12.1.0.0",
+  "packageSource": "tarball",
+  "versions": {
+    "node": "24.0.0"
+  },
+  "result": {
+    "id": "install",
+    "ok": true,
+    "startedAt": "2026-12-17T10:00:00.000Z",
+    "durationMs": 1000,
+    "output": [
+      {
+        "stream": "note",
+        "text": "$ npm install --prefer-offline",
+        "at": 0
+      },
+      {
+        "stream": "stdout",
+        "text": "added 143 packages in 9s",
+        "at": 900
+      },
+      {
+        "stream": "note",
+        "text": "$ npm ls --depth=0",
+        "at": 30000
+      },
+      {
+        "stream": "stdout",
+        "text": "db2-books@ .",
+        "at": 30100
+      },
+      {
+        "stream": "stdout",
+        "text": "+-- prisma-ibm-db2@0.1.0",
+        "at": 30200
+      }
+    ]
+  }
+}

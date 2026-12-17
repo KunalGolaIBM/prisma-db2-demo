@@ -111,7 +111,17 @@ export interface DataSource {
   prepare(id: StepId): Promise<void>;
   /** Address of the shop, for the frame. */
   shopBase: string;
+  /** Tour mode: the shop address for one step (its recorded clicks start again). */
+  shopFor?(id: StepId): string;
+  /** Tour mode: "Recorded on <date> on Db2 <version>, package from <npm | the release file>". */
+  banner?(id: StepId): string | undefined;
   /** Calls back for every backend event; returns a function that stops it. */
   activity(onEvent: (e: ActivityEvent) => void): () => void;
   cleanup(): Promise<void>;
+}
+
+/** The header pill: the Db2 the visitor connected to (Live mode), or the server the tour was recorded on. */
+export function dbPillText(state: State): string {
+  if (state.mode === 'tour') return `Recorded on Db2 ${state.db2Version ?? ''}`.trim();
+  return state.connected ? `Db2 connected · ${state.db2Version ?? ''}`.trim() : 'Db2 not connected';
 }

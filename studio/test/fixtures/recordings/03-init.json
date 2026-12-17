@@ -1,0 +1,31 @@
+{
+  "story": "bookshop",
+  "step": "init",
+  "recordedAt": "2026-12-17T10:00:00.000Z",
+  "db2Version": "12.1.0.0",
+  "packageSource": "tarball",
+  "versions": {
+    "node": "24.0.0"
+  },
+  "result": {
+    "id": "init",
+    "ok": true,
+    "startedAt": "2026-12-17T10:00:00.000Z",
+    "durationMs": 1000,
+    "output": [
+      {
+        "stream": "note",
+        "text": "$ npx prisma orm init --target prisma-ibm-db2",
+        "at": 0
+      },
+      {
+        "stream": "stdout",
+        "text": "Created prisma.config.ts",
+        "at": 600
+      }
+    ],
+    "files": {
+      "prisma.config.ts": "export default {};\n"
+    }
+  }
+}

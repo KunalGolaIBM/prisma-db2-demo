@@ -1,7 +1,7 @@
 import { initPopover, wrapTerms } from './glossary.ts';
 import { LiveSource } from './live-source.ts';
 import { mountSplitView, type SplitView } from './splitview.ts';
-import type { ActivityEvent, Content, DataSource, State, StepContent, StepId, StepOutput, StepResult } from './types.ts';
+import { dbPillText, type ActivityEvent, type Content, type DataSource, type State, type StepContent, type StepId, type StepOutput, type StepResult } from './types.ts';
 
 /** Which steps run something (the others only show words). Same as the server's list. */
 const RUNS: Record<StepId, boolean> = {
@@ -81,6 +81,11 @@ export async function startDemo(source: DataSource): Promise<void> {
   initPopover(document, glossary);
   $('story-title').textContent = story.title;
   $('mode-badge').textContent = source.mode === 'live' ? 'Live mode' : 'Tour mode';
+  if (source.mode === 'tour') {
+    // Nothing was made in Db2, so there is nothing to clean up.
+    $('cleanup-btn').hidden = true;
+    $('cleanup-btn').nextElementSibling!.setAttribute('hidden', '');
+  }
 
   const toast = (text: string) => {
     const t = $('toast');
@@ -93,12 +98,13 @@ export async function startDemo(source: DataSource): Promise<void> {
     drawHood();
   };
   const step = (): StepContent => steps[index]!;
+  const shopUrl = (id: StepId) => source.shopFor?.(id) ?? source.shopBase;
   const statusOf = (id: StepId) => state.statuses[id] ?? 'idle';
 
   // ---- header, nav ----
   function drawPill(): void {
     const pill = $('db-pill');
-    pill.textContent = state.connected ? `Db2 connected · ${state.db2Version ?? ''}`.trim() : 'Db2 not connected';
+    pill.textContent = dbPillText(state);
     pill.className = `pill ${state.connected ? 'pill-on' : 'pill-off'}`;
   }
   function drawNav(): void {
@@ -262,7 +268,7 @@ export async function startDemo(source: DataSource): Promise<void> {
       const host = h('div');
       host.id = 'split-host';
       ui.result.append(host);
-      split = mountSplitView(host, source.shopBase);
+      split = mountSplitView(host, shopUrl(id));
       for (const e of events) split.add(e);
     }
     glossify(ui.result);
@@ -372,6 +378,15 @@ export async function startDemo(source: DataSource): Promise<void> {
   }
 
   // ---- connect step ----
+  /** Tour mode: no form, only the server the tour was recorded on. */
+  function recordedServerPanel(): HTMLElement {
+    const panel = h('div', 'panel');
+    const p = h('p', 'success', `The tour was recorded on ${state.displayUrl ?? 'a Db2 server'} (Db2 ${state.db2Version ?? ''}).`);
+    p.id = 'connect-summary';
+    panel.append(p);
+    return panel;
+  }
+
   function buildConnectPanel(s: StepContent): HTMLElement {
     const panel = h('div', 'panel');
     const summary = h('p', 'success');
@@ -510,7 +525,15 @@ export async function startDemo(source: DataSource): Promise<void> {
 
     const ev = $('evidence');
     ev.replaceChildren();
-    if (s.id === 'connect') {
+    const banner = source.banner?.(s.id);
+    if (banner) {
+      const b = h('p', 'tour-banner', banner);
+      b.setAttribute('role', 'note');
+      ev.append(b);
+    }
+    if (s.id === 'connect' && source.mode === 'tour') {
+      ev.append(recordedServerPanel());
+    } else if (s.id === 'connect') {
       connectPanel ??= buildConnectPanel(s);
       ev.append(connectPanel);
       if (state.connected) {
@@ -540,7 +563,7 @@ export async function startDemo(source: DataSource): Promise<void> {
       host.id = 'split-host';
       panel.append(h('p', 'small muted', `Try it: ${s.liveButton ?? ''}. The right side shows what Db2 did.`));
       panel.append(host);
-      split = mountSplitView(host, source.shopBase);
+      split = mountSplitView(host, shopUrl(s.id));
       for (const e of events) split.add(e);
       return panel;
     }
@@ -641,7 +664,7 @@ export async function startDemo(source: DataSource): Promise<void> {
   if (state.statuses.shop === 'done') ensureActivity();
 }
 
-if (typeof document !== 'undefined' && document.getElementById('stepnav')) {
+if (typeof document !== 'undefined' && document.getElementById('stepnav') && !document.querySelector('meta[name="studio-mode"][content="tour"]')) {
   startDemo(new LiveSource()).catch((error) => {
     const main = document.getElementById('main');
     if (main) main.prepend(Object.assign(h('p', 'error'), { textContent: `The studio could not start: ${error instanceof Error ? error.message : error}` }));

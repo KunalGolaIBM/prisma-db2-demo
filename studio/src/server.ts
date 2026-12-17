@@ -267,7 +267,7 @@ export function createServer(opts: ServerOptions = {}): express.Express {
   app.use('/shop', (req, res) => {
     const step = isStepId(String(req.headers['x-demo-step'])) ? (req.headers['x-demo-step'] as StepId) : currentStep;
     const path = req.url.split('?')[0]!;
-    const capture = (step === 'shop' || step === 'rollback') && path.startsWith('/api/') && path !== '/api/activity';
+    const capture = (step === 'shop' || step === 'rollback' || step === 'change') && path.startsWith('/api/') && path !== '/api/activity';
     const chunks: Buffer[] = [];
     req.on('data', (c: Buffer) => chunks.push(c));
     req.on('end', async () => {

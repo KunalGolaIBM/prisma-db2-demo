@@ -7,7 +7,8 @@
     "test:live": "vitest run --no-file-parallelism --passWithNoTests",
     "typecheck": "tsc --noEmit",
     "build:web": "esbuild web/*.ts --bundle --outdir=web/dist --format=esm --target=es2022 --sourcemap",
-    "test:e2e": "npm run build:web && playwright test"
+    "test:e2e": "npm run build:web && playwright test",
+    "build:tour": "node build-tour.ts"
   },
   "dependencies": {
     "express": "^5.1.0",

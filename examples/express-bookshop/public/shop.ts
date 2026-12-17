@@ -8,6 +8,41 @@ interface Book {
 }
 
 const apiBase = document.querySelector<HTMLMetaElement>('meta[name="api-base"]')?.content || '/api';
+
+// In the studio's Tour mode (api-base "tour:") nothing is sent anywhere: the page around the shop answers
+// only the exchanges that were recorded, and says so for anything else.
+interface TourGate {
+  begin(step: string): void;
+  answer(request: { method: string; path: string; body?: unknown }): Promise<{ status: number; body: unknown } | { notRecorded: true }>;
+  next(): { body?: unknown } | undefined;
+}
+const tour = apiBase === 'tour:' ? (window.parent as unknown as { tourGate: TourGate }).tourGate : undefined;
+
+/** Asks the backend. Resolves to undefined in Tour mode when the request was not recorded. */
+async function api(method: string, path: string, body?: unknown): Promise<{ status: number; body: any } | undefined> {
+  if (tour) {
+    const answer = await tour.answer({ method, path: `/api${path}`, ...(body === undefined ? {} : { body }) });
+    return 'notRecorded' in answer ? undefined : (answer as { status: number; body: any });
+  }
+  const res = await fetch(`${apiBase}${path}`, {
+    method,
+    ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  });
+  return { status: res.status, body: await res.json() };
+}
+
+const notRecorded = () => say('Try this in Live mode. The tour only answers the click that was recorded.', true);
+
+/** Tour mode: marks the one button whose click was recorded. */
+function showNextClick(): void {
+  const lines = (tour?.next()?.body as { lines?: { bookId: number; quantity: number }[] } | undefined)?.lines;
+  const line = lines?.[0];
+  if (!line) return;
+  const button = booksEl.querySelector<HTMLButtonElement>(`button[data-action="${line.quantity === 1 ? 'buy' : 'buy-many'}-${line.bookId}"]`);
+  if (!button) return;
+  button.classList.add('click-here');
+  button.append(el('span', ' Click here', 'click-label'));
+}
 const customerEmail = 'ada@example.com';
 const booksEl = document.getElementById('books')!;
 const bannerEl = document.getElementById('banner')!;
@@ -52,18 +87,16 @@ function card(book: Book): HTMLElement {
 }
 
 async function loadBooks(): Promise<void> {
-  const res = await fetch(`${apiBase}/books`);
-  const { books } = (await res.json()) as { books: Book[] };
-  booksEl.replaceChildren(...books.map(card));
+  const res = await api('GET', '/books');
+  if (!res) return notRecorded();
+  booksEl.replaceChildren(...(res.body.books as Book[]).map(card));
+  showNextClick();
 }
 
 async function buy(bookId: number, quantity: number): Promise<void> {
-  const res = await fetch(`${apiBase}/orders`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ customerEmail, lines: [{ bookId, quantity }] }),
-  });
-  const body = (await res.json()) as {
+  const res = await api('POST', '/orders', { customerEmail, lines: [{ bookId, quantity }] });
+  if (!res) return notRecorded();
+  const body = res.body as {
     orderId?: number;
     totalCents?: number;
     available?: number;
@@ -85,4 +118,5 @@ async function buy(bookId: number, quantity: number): Promise<void> {
   await loadBooks();
 }
 
+tour?.begin(new URLSearchParams(location.search).get('step') ?? '');
 await loadBooks();
