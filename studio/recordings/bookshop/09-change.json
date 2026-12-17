@@ -1,0 +1,441 @@
+{
+  "story": "bookshop",
+  "step": "change",
+  "recordedAt": "2026-12-17T18:32:20.565Z",
+  "db2Version": "12.1.6.0",
+  "packageSource": "tarball",
+  "versions": {
+    "node": "25.0.0"
+  },
+  "result": {
+    "id": "change",
+    "ok": true,
+    "startedAt": "2026-12-17T18:32:00.099Z",
+    "durationMs": 14320,
+    "output": [
+      {
+        "stream": "note",
+        "text": "$ npx prisma contract emit",
+        "at": 0
+      },
+      {
+        "stream": "stderr",
+        "text": "▸ Resolving contract source...",
+        "at": 1547
+      },
+      {
+        "stream": "stderr",
+        "text": "✔ Resolving contract source...",
+        "at": 1577
+      },
+      {
+        "stream": "stderr",
+        "text": "▸ Emitting contract...",
+        "at": 1577
+      },
+      {
+        "stream": "stderr",
+        "text": "✔ Emitting contract...",
+        "at": 1730
+      },
+      {
+        "stream": "stderr",
+        "text": "│  contract:  src/prisma/contract-v2.json",
+        "at": 1768
+      },
+      {
+        "stream": "stderr",
+        "text": "│  types:     src/prisma/contract-v2.d.ts",
+        "at": 1768
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 1768
+      },
+      {
+        "stream": "stderr",
+        "text": "✔ Emitted contract.json and contract.d.ts",
+        "at": 1768
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 1768
+      },
+      {
+        "stream": "stderr",
+        "text": "storageHash:  cb20053b7a24169924db28be0f3b227d5c72bf960f9eed2750589331015c1967",
+        "at": 1768
+      },
+      {
+        "stream": "stderr",
+        "text": "profileHash:  c9919cb5d7b45579f54e9a762f6eebb9ddb91c766fbf94e2d3182a5d9e0134c7",
+        "at": 1768
+      },
+      {
+        "stream": "stdout",
+        "text": "src/prisma/contract-v2.json",
+        "at": 1768
+      },
+      {
+        "stream": "stdout",
+        "text": "src/prisma/contract-v2.d.ts",
+        "at": 1768
+      },
+      {
+        "stream": "stderr",
+        "text": "Prisma agent skills are out of date (installed @prisma/orm-postgres 8.0.0-rc.28, synced none). Run: prisma skills sync",
+        "at": 1803
+      },
+      {
+        "stream": "note",
+        "text": "$ npx prisma migration plan --name add-rating",
+        "at": 1870
+      },
+      {
+        "stream": "stderr",
+        "text": "│  contract:    src/prisma/contract-v2.json",
+        "at": 3262
+      },
+      {
+        "stream": "stderr",
+        "text": "│  migrations:  migrations/app",
+        "at": 3262
+      },
+      {
+        "stream": "stderr",
+        "text": "│  name:        add-rating",
+        "at": 3262
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 3262
+      },
+      {
+        "stream": "stderr",
+        "text": "✔ Planned 1 operation(s)",
+        "at": 3262
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 3262
+      },
+      {
+        "stream": "stderr",
+        "text": "migrations/app/20261217T1832_add_rating",
+        "at": 3262
+      },
+      {
+        "stream": "stderr",
+        "text": "└─ Add column \"rating\" to \"Book\"",
+        "at": 3262
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 3262
+      },
+      {
+        "stream": "stderr",
+        "text": "from:       5e0de87c199ed39a5af14d1e027c7182db4ca526aaf8072bb54ee59399ad3f2b",
+        "at": 3262
+      },
+      {
+        "stream": "stderr",
+        "text": "to:         cb20053b7a24169924db28be0f3b227d5c72bf960f9eed2750589331015c1967",
+        "at": 3262
+      },
+      {
+        "stream": "stderr",
+        "text": "app space:  migrations/app/20261217T1832_add_rating",
+        "at": 3263
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 3263
+      },
+      {
+        "stream": "stderr",
+        "text": "ℹ DDL preview",
+        "at": 3263
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 3263
+      },
+      {
+        "stream": "stderr",
+        "text": "ALTER TABLE \"Book\" ADD COLUMN \"rating\" INTEGER;",
+        "at": 3263
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 3263
+      },
+      {
+        "stream": "stderr",
+        "text": "→ Review migrations/app/20261217T1832_add_rating",
+        "at": 3263
+      },
+      {
+        "stream": "stderr",
+        "text": "→ Apply the migration: prisma db migrate",
+        "at": 3263
+      },
+      {
+        "stream": "stdout",
+        "text": "migrations/app/20261217T1832_add_rating",
+        "at": 3263
+      },
+      {
+        "stream": "stderr",
+        "text": "Prisma agent skills are out of date (installed @prisma/orm-postgres 8.0.0-rc.28, synced none). Run: prisma skills sync",
+        "at": 3300
+      },
+      {
+        "stream": "note",
+        "text": "$ npx prisma db migrate --yes",
+        "at": 3360
+      },
+      {
+        "stream": "stderr",
+        "text": "▸ Running migration plan across spaces",
+        "at": 4892
+      },
+      {
+        "stream": "stderr",
+        "text": "✔ Running migration plan across spaces",
+        "at": 6386
+      },
+      {
+        "stream": "stderr",
+        "text": "│  migrations:  migrations",
+        "at": 6393
+      },
+      {
+        "stream": "stderr",
+        "text": "│  database:    db2://****:****@127.0.0.1:50001/TESTDB?CurrentSchema=DEMO_BOOKSHOP",
+        "at": 6393
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 6393
+      },
+      {
+        "stream": "stderr",
+        "text": "✔ Applied 1 migration(s) (1 operation(s)) across 1 contract space(s)",
+        "at": 6393
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 6393
+      },
+      {
+        "stream": "stderr",
+        "text": "App space",
+        "at": 6393
+      },
+      {
+        "stream": "stderr",
+        "text": "├─ Add column \"rating\" to \"Book\"",
+        "at": 6393
+      },
+      {
+        "stream": "stderr",
+        "text": "└─ signed with contract cb20053b7a24169924db28be0f3b227d5c72bf960f9eed2750589331015c1967",
+        "at": 6393
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 6393
+      },
+      {
+        "stream": "stderr",
+        "text": "✔ Advanced ref \"db\" → cb20053b7a24169924db28be0f3b227d5c72bf960f9eed2750589331015c1967",
+        "at": 6394
+      },
+      {
+        "stream": "stderr",
+        "text": "→ Check every space against the database: prisma migration status",
+        "at": 6394
+      },
+      {
+        "stream": "stdout",
+        "text": "app\t20261217T1832_add_rating\t5e0de87c199ed39a5af14d1e027c7182db4ca526aaf8072bb54ee59399ad3f2b\tcb20053b7a24169924db28be0f3b227d5c72bf960f9eed2750589331015c1967\t1",
+        "at": 6394
+      },
+      {
+        "stream": "stderr",
+        "text": "Prisma agent skills are out of date (installed @prisma/orm-postgres 8.0.0-rc.28, synced none). Run: prisma skills sync",
+        "at": 6425
+      },
+      {
+        "stream": "note",
+        "text": "$ npm run seed",
+        "at": 6455
+      },
+      {
+        "stream": "stdout",
+        "text": "",
+        "at": 6609
+      },
+      {
+        "stream": "stdout",
+        "text": "> seed",
+        "at": 6609
+      },
+      {
+        "stream": "stdout",
+        "text": "> node src/seed.ts",
+        "at": 6609
+      },
+      {
+        "stream": "stdout",
+        "text": "",
+        "at": 6609
+      },
+      {
+        "stream": "stdout",
+        "text": "{ authors: 3, books: 6, customers: 2 }",
+        "at": 7625
+      },
+      {
+        "stream": "note",
+        "text": "$ npm start",
+        "at": 12771
+      },
+      {
+        "stream": "stdout",
+        "text": "",
+        "at": 12888
+      },
+      {
+        "stream": "stdout",
+        "text": "> start",
+        "at": 12888
+      },
+      {
+        "stream": "stdout",
+        "text": "> node src/server.ts",
+        "at": 12888
+      },
+      {
+        "stream": "stdout",
+        "text": "",
+        "at": 12888
+      },
+      {
+        "stream": "stdout",
+        "text": "Db2 Books is open at http://127.0.0.1:8096",
+        "at": 13312
+      },
+      {
+        "stream": "note",
+        "text": "The shop is open at http://127.0.0.1:8096",
+        "at": 14319
+      }
+    ],
+    "files": {
+      "src/prisma/contract-v2.prisma": "// use prisma-8\n\nmodel Author {\n  id    Int    @id @default(autoincrement())\n  name  String @unique\n  books Book[]\n}\n\nmodel Book {\n  id         Int         @id @default(autoincrement())\n  isbn       String      @unique\n  title      String\n  priceCents Int\n  stock      Int\n  rating     Int?\n  author     Author      @relation(fields: [authorId], references: [id])\n  authorId   Int\n  lines      OrderLine[]\n}\n\nmodel Customer {\n  id     Int     @id @default(autoincrement())\n  email  String  @unique\n  name   String\n  orders Order[]\n}\n\nmodel Order {\n  id         Int         @id @default(autoincrement())\n  customer   Customer    @relation(fields: [customerId], references: [id])\n  customerId Int\n  createdAt  DateTime    @default(now())\n  totalCents Int\n  lines      OrderLine[]\n}\n\nmodel OrderLine {\n  id         Int   @id @default(autoincrement())\n  order      Order @relation(fields: [orderId], references: [id], onDelete: Cascade)\n  orderId    Int\n  book       Book  @relation(fields: [bookId], references: [id])\n  bookId     Int\n  quantity   Int\n  priceCents Int\n}\n"
+    }
+  },
+  "exchanges": [
+    {
+      "action": "GET /api/books",
+      "request": {
+        "method": "GET",
+        "path": "/api/books"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "books": [
+            {
+              "id": 4,
+              "title": "A Field Guide to Clouds",
+              "author": "Jonas Lindqvist",
+              "priceCents": 2200,
+              "stock": 5,
+              "rating": 4
+            },
+            {
+              "id": 2,
+              "title": "Maps of Nowhere",
+              "author": "Mira Okafor",
+              "priceCents": 1850,
+              "stock": 8,
+              "rating": 4
+            },
+            {
+              "id": 5,
+              "title": "Salt and Signal",
+              "author": "Priya Raman",
+              "priceCents": 1575,
+              "stock": 10,
+              "rating": 5
+            },
+            {
+              "id": 6,
+              "title": "The Last Copy",
+              "author": "Priya Raman",
+              "priceCents": 1999,
+              "stock": 1,
+              "rating": 3
+            },
+            {
+              "id": 1,
+              "title": "The Quiet Harbour",
+              "author": "Mira Okafor",
+              "priceCents": 1299,
+              "stock": 12,
+              "rating": 5
+            },
+            {
+              "id": 3,
+              "title": "Winter Ledger",
+              "author": "Jonas Lindqvist",
+              "priceCents": 999,
+              "stock": 20,
+              "rating": 3
+            }
+          ]
+        }
+      },
+      "activity": [
+        {
+          "id": 4,
+          "at": "2026-12-17T18:32:15.419Z",
+          "requestId": "2678250f-14bd-4c3e-991c-65b6c1814109",
+          "kind": "request",
+          "title": "Browser asked: GET /books"
+        },
+        {
+          "id": 5,
+          "at": "2026-12-17T18:32:15.425Z",
+          "requestId": "2678250f-14bd-4c3e-991c-65b6c1814109",
+          "kind": "sql",
+          "title": "SELECT from LATERAL",
+          "detail": "SELECT \"Book\".\"authorId\", \"Book\".\"id\", \"Book\".\"isbn\", \"Book\".\"priceCents\", \"Book\".\"rating\", \"Book\".\"stock\", \"Book\".\"title\", (SELECT COALESCE(JSON_ARRAYAGG(JSON_OBJECT(KEY 'id' VALUE \"author__rows\".\"id\", KEY 'name' VALUE \"author__rows\".\"name\") FORMAT JSON), '[]') AS \"author\" FROM LATERAL (SELECT \"Author\".\"id\", \"Author\".\"name\" FROM \"Author\" WHERE \"Author\".\"id\" = \"Book\".\"authorId\") AS \"author__rows\") AS \"author\" FROM \"Book\" ORDER BY \"Book\".\"title\" ASC",
+          "durationMs": 5,
+          "rows": 6
+        },
+        {
+          "id": 6,
+          "at": "2026-12-17T18:32:15.426Z",
+          "requestId": "2678250f-14bd-4c3e-991c-65b6c1814109",
+          "kind": "result",
+          "title": "Answered 200"
+        }
+      ]
+    }
+  ]
+}

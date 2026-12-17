@@ -1,0 +1,96 @@
+{
+  "story": "bookshop",
+  "step": "model",
+  "recordedAt": "2026-12-17T18:32:20.565Z",
+  "db2Version": "12.1.6.0",
+  "packageSource": "tarball",
+  "versions": {
+    "node": "25.0.0"
+  },
+  "result": {
+    "id": "model",
+    "ok": true,
+    "startedAt": "2026-12-17T18:31:34.063Z",
+    "durationMs": 1470,
+    "output": [
+      {
+        "stream": "note",
+        "text": "$ npx prisma contract emit",
+        "at": 0
+      },
+      {
+        "stream": "stderr",
+        "text": "▸ Resolving contract source...",
+        "at": 1234
+      },
+      {
+        "stream": "stderr",
+        "text": "✔ Resolving contract source...",
+        "at": 1267
+      },
+      {
+        "stream": "stderr",
+        "text": "▸ Emitting contract...",
+        "at": 1267
+      },
+      {
+        "stream": "stderr",
+        "text": "✔ Emitting contract...",
+        "at": 1397
+      },
+      {
+        "stream": "stderr",
+        "text": "│  contract:  src/prisma/contract.json",
+        "at": 1414
+      },
+      {
+        "stream": "stderr",
+        "text": "│  types:     src/prisma/contract.d.ts",
+        "at": 1415
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 1415
+      },
+      {
+        "stream": "stderr",
+        "text": "✔ Emitted contract.json and contract.d.ts",
+        "at": 1415
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 1415
+      },
+      {
+        "stream": "stderr",
+        "text": "storageHash:  5e0de87c199ed39a5af14d1e027c7182db4ca526aaf8072bb54ee59399ad3f2b",
+        "at": 1416
+      },
+      {
+        "stream": "stderr",
+        "text": "profileHash:  c9919cb5d7b45579f54e9a762f6eebb9ddb91c766fbf94e2d3182a5d9e0134c7",
+        "at": 1416
+      },
+      {
+        "stream": "stdout",
+        "text": "src/prisma/contract.json",
+        "at": 1416
+      },
+      {
+        "stream": "stdout",
+        "text": "src/prisma/contract.d.ts",
+        "at": 1416
+      },
+      {
+        "stream": "stderr",
+        "text": "Prisma agent skills are out of date (installed @prisma/orm-postgres 8.0.0-rc.28, synced none). Run: prisma skills sync",
+        "at": 1448
+      }
+    ],
+    "files": {
+      "src/prisma/contract.prisma": "// use prisma-8\n\nmodel Author {\n  id    Int    @id @default(autoincrement())\n  name  String @unique\n  books Book[]\n}\n\nmodel Book {\n  id         Int         @id @default(autoincrement())\n  isbn       String      @unique\n  title      String\n  priceCents Int\n  stock      Int\n  author     Author      @relation(fields: [authorId], references: [id])\n  authorId   Int\n  lines      OrderLine[]\n}\n\nmodel Customer {\n  id     Int     @id @default(autoincrement())\n  email  String  @unique\n  name   String\n  orders Order[]\n}\n\nmodel Order {\n  id         Int         @id @default(autoincrement())\n  customer   Customer    @relation(fields: [customerId], references: [id])\n  customerId Int\n  createdAt  DateTime    @default(now())\n  totalCents Int\n  lines      OrderLine[]\n}\n\nmodel OrderLine {\n  id         Int   @id @default(autoincrement())\n  order      Order @relation(fields: [orderId], references: [id], onDelete: Cascade)\n  orderId    Int\n  book       Book  @relation(fields: [bookId], references: [id])\n  bookId     Int\n  quantity   Int\n  priceCents Int\n}\n"
+    }
+  }
+}
