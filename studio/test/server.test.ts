@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { LISTEN_HOST } from '../src/config.ts';
+import { LISTEN_HOST, listenHost } from '../src/config.ts';
 import { ConnectError, type Db2Connection } from '../src/connection.ts';
 import { createServer, listen, type Runner } from '../src/server.ts';
 import { STEP_IDS, type StepId, type StepOutput, type StepResult, type StepStatus } from '../src/steps.ts';
@@ -342,12 +342,33 @@ describe('shop proxy and recording', () => {
 });
 
 describe('bind address', () => {
-  it('is 127.0.0.1 and nothing else is accepted', async () => {
+  it('is 127.0.0.1 unless the container asks for 0.0.0.0, and nothing else is accepted', async () => {
     expect(LISTEN_HOST).toBe('127.0.0.1');
-    expect(() => listen(makeApp(), 0, '0.0.0.0')).toThrow(/127\.0\.0\.1/);
+    expect(listenHost({})).toBe('127.0.0.1');
+    expect(listenHost({ LISTEN_HOST: '' })).toBe('127.0.0.1');
+    expect(listenHost({ LISTEN_HOST: '0.0.0.0' })).toBe('0.0.0.0');
+    expect(() => listenHost({ LISTEN_HOST: '192.168.1.20' })).toThrow(/127\.0\.0\.1 or 0\.0\.0\.0/);
+    expect(() => listen(makeApp(), 0, '192.168.1.20')).toThrow(/127\.0\.0\.1/);
     const server = listen(makeApp(), 0);
     await new Promise((r) => server.on('listening', r));
     expect((server.address() as AddressInfo).address).toBe('127.0.0.1');
+    server.close();
+  });
+
+  it('still refuses a page that is not local when it listens on 0.0.0.0', async () => {
+    const server = listen(makeApp(), 0, '0.0.0.0');
+    await new Promise((r) => server.on('listening', r));
+    const port = (server.address() as AddressInfo).port;
+    const ask = (host: string) =>
+      new Promise<number>((resolve, reject) => {
+        http.get({ host: '127.0.0.1', port, path: '/api/state', headers: { Host: host } }, (res) => {
+          res.resume();
+          resolve(res.statusCode ?? 0);
+        }).on('error', reject);
+      });
+    expect(await ask(`127.0.0.1:${port}`)).toBe(200);
+    expect(await ask('evil.example.com')).toBe(403);
+    expect(await ask('10.0.0.5:8095')).toBe(403);
     server.close();
   });
 });

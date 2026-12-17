@@ -5,7 +5,7 @@ import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import express from 'express';
 import type { ActivityEvent } from '../../examples/express-bookshop/src/activity.ts';
-import { LISTEN_HOST, PACKAGE_SOURCE, SHOP_PORT, STUDIO_PORT } from './config.ts';
+import { listenHost, PACKAGE_SOURCE, SHOP_PORT, STUDIO_PORT } from './config.ts';
 import { connect as realConnect, ConnectError, type ConnectForm, type Db2Connection } from './connection.ts';
 import { assertNoSecrets, saveRecording, type Recording, type ShopExchange } from './recordings.ts';
 import { redact } from './redact.ts';
@@ -350,14 +350,17 @@ export function createServer(opts: ServerOptions = {}): express.Express {
   return app;
 }
 
-/** Listens on the local computer only. */
-export function listen(app: express.Express, port = STUDIO_PORT, host = LISTEN_HOST): http.Server {
-  if (host !== '127.0.0.1') throw new Error('The studio listens on 127.0.0.1 only.');
+/**
+ * Listens on the local computer (127.0.0.1). Inside the container it listens on 0.0.0.0, and the run command
+ * publishes the port to 127.0.0.1 on the host only. Pages for any other host name are refused either way.
+ */
+export function listen(app: express.Express, port = STUDIO_PORT, host = listenHost()): http.Server {
+  if (host !== '127.0.0.1' && host !== '0.0.0.0') throw new Error('The studio listens on 127.0.0.1 only (or 0.0.0.0 inside its container).');
   return app.listen(port, host);
 }
 
 function main(): void {
-  listen(createServer()).on('listening', () => console.log(`Db2 Books studio: http://${LISTEN_HOST}:${STUDIO_PORT}`));
+  listen(createServer()).on('listening', () => console.log(`Db2 Books studio: http://127.0.0.1:${STUDIO_PORT}`));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
