@@ -1,6 +1,6 @@
 # Plan and task DAG
 
-Status: draft, 2026-12-17. Approach C chosen by the owner; see the [design](superpowers/specs/2026-12-17-prisma-db2-demo-design.md). Steps in **bold** wait for the owner.
+Status: draft, 2026-12-17. Approach C chosen by the owner; see the [design](specs/2026-12-17-prisma-db2-demo-design.md). Steps in **bold** wait for the owner.
 
 ## Phases and gates
 
@@ -8,7 +8,7 @@ Status: draft, 2026-12-17. Approach C chosen by the owner; see the [design](supe
 |---|---|---|
 | 0. Prove it | [`proof/`](../proof/README.md): from-zero run, screenshots, test suite result; [three answers](00-three-answers.md) | **Owner has seen the proof** |
 | 1. Design | Approved design doc, after a builder check | **Owner approves the design** |
-| 2. Plan | Step-by-step implementation plan (`docs/superpowers/plans/`), tests named per task | Plan reviewed |
+| 2. Plan | Step-by-step implementation plan (`docs/plans/`), tests named per task | Plan reviewed |
 | 3. Build | Example app, studio, recordings, tour build; tests written first | All tests green, live run on the container |
 | 4. Verify | Playwright click-through of both modes, accessibility check, plain-language copy review, `demo-smoke` | No open faults |
 | 5. Review | Code review; owner rehearses the 10-minute story | **Owner signs off** |

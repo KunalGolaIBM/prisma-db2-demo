@@ -1,6 +1,6 @@
 # Prisma + Db2 Demo Studio Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Work through the tasks in order. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build the "Db2 Books" demo studio: a real Express.js + Prisma ORM 8 + IBM Db2 bookshop, and a guided website that presents it in everyday English, live on a laptop (Live mode) or from recordings on a static host (Tour mode), with the shop and its backend activity side by side.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** Node 24, TypeScript 5.9, Express 5, Prisma ORM 8 (`@prisma/orm-*` 8.0.0-rc.28, CLI 8.0.0-rc.43), `prisma-ibm-db2` 0.1.0, `ibm_db` ^4.1.1, Vitest, Supertest, Playwright, esbuild (front-end bundles), Docker/Podman (`linux/amd64`).
 
-**Spec:** [docs/superpowers/specs/2026-12-17-prisma-db2-demo-design.md](../specs/2026-12-17-prisma-db2-demo-design.md). Read it first; this plan does not repeat its reasons.
+**Spec:** [docs/specs/2026-12-17-prisma-db2-demo-design.md](../specs/2026-12-17-prisma-db2-demo-design.md). Read it first; this plan does not repeat its reasons.
 
 ## Global Constraints
 
@@ -68,7 +68,7 @@ studio/
   web/landing.html demo.html studio.css
   web/demo.ts glossary.ts splitview.ts live-source.ts tour-source.ts
   test/*.test.ts  e2e/*.spec.ts
-.claude/skills/demo-smoke/SKILL.md
+scripts/demo-smoke.md
 LEARNING_GUIDE.md  docs/presenter-guide.md  docs/tutorial.md
 ```
 
@@ -301,11 +301,11 @@ Seed data: 3 fictional authors, 6 fictional books (one with `stock: 1` titled "T
 ### Task 12: Container, smoke check and documents
 
 **Files:**
-- Create: `studio/Dockerfile`, `.dockerignore`, `.claude/skills/demo-smoke/SKILL.md`, `LEARNING_GUIDE.md`, `docs/presenter-guide.md`, `docs/tutorial.md`; Modify: `README.md`
+- Create: `studio/Dockerfile`, `.dockerignore`, `scripts/demo-smoke.md`, `LEARNING_GUIDE.md`, `docs/presenter-guide.md`, `docs/tutorial.md`; Modify: `README.md`
 - Test: `studio/e2e/smoke.spec.ts`
 
 - [ ] **Step 1:** Dockerfile: `FROM --platform=linux/amd64 node:24-bookworm-slim`; copy both workspaces and `vendor/`; `npm ci`; warm the npm cache for the scratch app (`npm install` once in a throwaway copy of the bookshop, then delete it) so step 3 works offline; run as a non-root user; `CMD ["node","studio/dist/server.js"]`; `EXPOSE 8095`.
-- [ ] **Step 2:** Smoke test: `GET /` 200 with "Db2" in the title, `/demo` renders the connect form, `/api/state` has `connected: false`. `demo-smoke` skill: build, run with `-p 127.0.0.1:8095:8095 --add-host=host.docker.internal:host-gateway`, health check, `podman port` shows `127.0.0.1`, Playwright click-through without credentials, ends with "this does not prove the Db2 steps" (as the studio's skill).
+- [ ] **Step 2:** Smoke test: `GET /` 200 with "Db2" in the title, `/demo` renders the connect form, `/api/state` has `connected: false`. `demo-smoke` checklist: build, run with `-p 127.0.0.1:8095:8095 --add-host=host.docker.internal:host-gateway`, health check, `podman port` shows `127.0.0.1`, Playwright click-through without credentials, ends with "this does not prove the Db2 steps" (as the studio's skill).
 - [ ] **Step 3:** Run the smoke test against the container — PASS. Then, in the container, with the box ticked, connect to the local Db2 and run step 3 with `npm_config_offline=true` set for the step: it must succeed, which proves the install needs no internet — PASS.
 - [ ] **Step 4:** Documents: `LEARNING_GUIDE.md` (like the studio's: the idea in one minute, terms, run it, try things that should fail safely); `docs/presenter-guide.md` (the 10-minute script: per step, what to click and what to say); `docs/tutorial.md` (Build it yourself: the same steps as commands, ending with the bookshop code); README (what, both modes, run commands).
 - [ ] **Step 5: Commit** `feat: container, smoke check and guides`

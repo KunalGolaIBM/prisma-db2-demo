@@ -10,7 +10,7 @@ The story it tells, in this order:
 
 1. **It is real.** A developer opens a terminal, installs the package from npm, writes a few files, and it works with Prisma ORM 8.
 2. **What it can do.** Tables from a data model, safe changes to the database, typed queries, relations, transactions, reports, and reading an existing Db2 database.
-3. **Why it matters for Db2.** Prisma's command line has about 27 million npm downloads a week; Prisma supports neither Oracle nor Db2 today ([answers](../../00-three-answers.md#3-is-oracle-supported-in-prisma)). Db2 becomes the first enterprise database on Prisma 8 that Prisma does not ship itself.
+3. **Why it matters for Db2.** Prisma's command line has about 27 million npm downloads a week; Prisma supports neither Oracle nor Db2 today ([answers](../00-three-answers.md#3-is-oracle-supported-in-prisma)). Db2 becomes the first enterprise database on Prisma 8 that Prisma does not ship itself.
 
 ## 2. Goals, non-goals, anti-goals
 
@@ -118,7 +118,7 @@ Landing page: one sentence and two buttons, **Present the demo** and **Build it 
 - **Package source**: until `prisma-ibm-db2` is on npm, Live mode installs the packed tarball baked into the image; after publishing, from npm. The recording says which.
 - **Safety**: only schema `DEMO_BOOKSHOP` is created, changed or dropped; clean-up button asks first; port `127.0.0.1` only; no login, single presenter; no password in any recording (a test checks).
 - **Container**: one `linux/amd64` image (Node 24, `ibm_db`), like the studio; Db2 is outside it.
-- **Checks**: tests written first for the bookshop, step runner and recordings; Playwright click-through of all 12 steps in both modes; accessibility check; plain-language review of all words; `demo-smoke` skill as in the studio; one full live run on the local container before each release.
+- **Checks**: tests written first for the bookshop, step runner and recordings; Playwright click-through of all 12 steps in both modes; accessibility check; plain-language review of all words; `demo-smoke` checklist as in the studio; one full live run on the local container before each release.
 
 ## 7. Constraints
 
