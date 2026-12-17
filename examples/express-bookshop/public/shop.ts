@@ -31,6 +31,11 @@ function card(book: Book): HTMLElement {
   const article = el('article', '', 'book');
   article.dataset['bookId'] = String(book.id);
   article.append(el('h2', book.title), el('p', book.author), el('p', dollars(book.priceCents), 'price'));
+  if (book.rating != null) {
+    const stars = el('p', '★'.repeat(book.rating) + '☆'.repeat(5 - book.rating), 'stars');
+    stars.setAttribute('aria-label', `Rated ${book.rating} out of 5`);
+    article.append(stars);
+  }
   article.append(el('p', `In stock: ${book.stock}`, 'stock'));
   const buttons = el('div', '', 'buttons');
   for (const [quantity, action] of [
