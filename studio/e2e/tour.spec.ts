@@ -9,15 +9,17 @@ import { buildTour } from '../build-tour.ts';
 // Tour mode needs no Db2 and no studio server: a plain static file server is all there is.
 const fixtures = join(import.meta.dirname, '..', 'test', 'fixtures', 'recordings');
 const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
-const BANNER = 'Recorded on 17 December 2026 on Db2 12.1.0.0, package from the release file';
+// TOUR_SITE=<folder> checks an already built tour (the real recordings) instead of the fixtures.
+const real = process.env['TOUR_SITE'];
+const BANNER = real ? /^Recorded on .+ on Db2 12\.1\.\d+\.\d+, package from the release file$/ : 'Recorded on 17 December 2026 on Db2 12.1.0.0, package from the release file';
 
 let site = '';
 let server: Server;
 let base = '';
 
 test.beforeAll(async () => {
-  site = mkdtempSync(join(tmpdir(), 'tour-site-'));
-  await buildTour(fixtures, site);
+  site = real ?? mkdtempSync(join(tmpdir(), 'tour-site-'));
+  if (!real) await buildTour(fixtures, site);
   server = createServer((req, res) => {
     let file = normalize(join(site, decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname)));
     if (!file.startsWith(site) || !existsSync(file)) {
@@ -33,7 +35,7 @@ test.beforeAll(async () => {
 
 test.afterAll(() => {
   server.close();
-  rmSync(site, { recursive: true, force: true });
+  if (!real) rmSync(site, { recursive: true, force: true });
 });
 
 const run = async (page: Page, button: string) => {
@@ -51,7 +53,7 @@ test('tour mode: all 12 steps carry the recorded banner, and the shop answers on
   // Landing
   await page.goto(`${base}/`);
   await expect(page.locator('#mode-badge')).toHaveText('Tour mode');
-  await expect(page.locator('#db-pill')).toContainText('Recorded on Db2 12.1.0.0');
+  await expect(page.locator('#db-pill')).toContainText(real ? 'Recorded on Db2 12.1.' : 'Recorded on Db2 12.1.0.0');
   await expect(page.getByRole('link', { name: 'Present the demo' })).toBeVisible();
   await page.getByRole('link', { name: 'Present the demo' }).click();
 
@@ -75,7 +77,7 @@ test('tour mode: all 12 steps carry the recorded banner, and the shop answers on
   await page.goto(`${base}/demo.html#step-3`);
   await page.reload();
   await run(page, 'Run the install');
-  await expect(page.locator('.terminal')).toContainText('added 143 packages');
+  await expect(page.locator('.terminal')).toContainText(real ? /added \d+ packages/ : 'added 143 packages');
 
   // Step 8: let the tour run the earlier steps, then open the shop
   await page.goto(`${base}/demo.html#step-8`);
@@ -83,7 +85,7 @@ test('tour mode: all 12 steps carry the recorded banner, and the shop answers on
   await page.getByRole('button', { name: 'Prepare earlier steps' }).click();
   await run(page, 'Open the shop');
   const shop = page.frameLocator('iframe.shop-frame');
-  await expect(shop.locator('article.book')).toHaveCount(2);
+  await expect(shop.locator('article.book')).toHaveCount(real ? 6 : 2);
   await expect(shop.locator('button.click-here')).toHaveCount(1);
   await expect(shop.locator('button.click-here')).toHaveAccessibleName(/Buy 1/);
 

@@ -83,6 +83,6 @@ LEARNING_GUIDE.md            Plain-language guide for beginners
 
 ## Status
 
-Built and tested on Db2 12.1 in a local container. The package `prisma-ibm-db2` is not on npm yet; until it is, the demo installs it from the release file and says so on screen. Hosting the tour and publishing the package are the owner's steps.
+Tour recorded on 17 December 2026 on Db2 12.1.6, with the package from the release file until it is published on npm. Built and tested on Db2 12.1 in a local container. The package `prisma-ibm-db2` is not on npm yet; until it is, the demo installs it from the release file and says so on screen. Hosting the tour and publishing the package are the owner's steps.
 
 This is an internal IBM demo, shared under the Apache 2.0 licence. The earlier planning notes are in [docs/00-three-answers.md](docs/00-three-answers.md) and [docs/01-plan-and-task-dag.md](docs/01-plan-and-task-dag.md).
