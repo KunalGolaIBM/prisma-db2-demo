@@ -1,0 +1,44 @@
+// use prisma-8
+
+model Author {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  books Book[]
+}
+
+model Book {
+  id         Int         @id @default(autoincrement())
+  isbn       String      @unique
+  title      String
+  priceCents Int
+  stock      Int
+  author     Author      @relation(fields: [authorId], references: [id])
+  authorId   Int
+  lines      OrderLine[]
+}
+
+model Customer {
+  id     Int     @id @default(autoincrement())
+  email  String  @unique
+  name   String
+  orders Order[]
+}
+
+model Order {
+  id         Int         @id @default(autoincrement())
+  customer   Customer    @relation(fields: [customerId], references: [id])
+  customerId Int
+  createdAt  DateTime    @default(now())
+  totalCents Int
+  lines      OrderLine[]
+}
+
+model OrderLine {
+  id         Int   @id @default(autoincrement())
+  order      Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId    Int
+  book       Book  @relation(fields: [bookId], references: [id])
+  bookId     Int
+  quantity   Int
+  priceCents Int
+}

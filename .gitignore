@@ -3,3 +3,4 @@ proof/fresh-app/
 .env
 *.ansi
 *.tgz
+vendor/

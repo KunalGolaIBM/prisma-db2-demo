@@ -1,0 +1,29 @@
+{
+  "name": "express-bookshop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "emit": "prisma contract emit",
+    "plan": "prisma migration plan",
+    "migrate": "prisma db migrate",
+    "seed": "node src/seed.ts",
+    "start": "node src/server.ts",
+    "check": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests --exclude 'test/**/*.live.test.ts'",
+    "test:live": "vitest run --no-file-parallelism test/*.live.test.ts"
+  },
+  "dependencies": {
+    "@prisma/orm-family-sql": "8.0.0-rc.28",
+    "@prisma/orm-framework": "8.0.0-rc.28",
+    "@prisma/orm-toolchain": "8.0.0-rc.28",
+    "dotenv": "^17.4.2",
+    "ibm_db": "^4.1.1",
+    "prisma-ibm-db2": "file:../../vendor/prisma-ibm-db2-0.1.0.tgz"
+  },
+  "devDependencies": {
+    "@types/node": "26.1.2",
+    "prisma": "8.0.0-rc.43",
+    "typescript": "5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "prisma-db2-demo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "examples/express-bookshop",
+    "studio"
+  ],
+  "engines": {
+    "node": ">=24"
+  }
+}
