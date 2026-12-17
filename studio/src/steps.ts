@@ -116,10 +116,13 @@ function copyBookshop(ctx: StepContext): void {
 }
 
 /** The bookshop's package.json, pointed at the right place for prisma-ibm-db2 and without its test tools. */
-function writePackageJson(ctx: StepContext): void {
+export function writePackageJson(ctx: StepContext): void {
   const pkg = JSON.parse(readFileSync(join(ctx.bookshopDir, 'package.json'), 'utf8'));
   pkg.name = 'db2-books';
   pkg.dependencies['prisma-ibm-db2'] = PACKAGE_SOURCE === 'tarball' ? `file:${ctx.tarball}` : '0.1.0';
+  // The container carries a ready-built copy of IBM's Db2 driver, so the install needs no download and no compiling.
+  const driver = process.env['DEMO_IBM_DB_PACKAGE'];
+  if (driver) pkg.dependencies['ibm_db'] = `file:${driver}`;
   for (const name of ['@playwright/test', '@types/supertest', 'supertest', 'vitest']) delete pkg.devDependencies[name];
   writeFileSync(join(ctx.appDir, 'package.json'), JSON.stringify(pkg, null, 2) + '\n');
 }

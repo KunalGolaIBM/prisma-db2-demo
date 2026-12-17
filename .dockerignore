@@ -1,0 +1,11 @@
+.git
+**/node_modules
+proof
+studio/web/dist
+studio/dist-tour
+studio/test-results
+studio/playwright-report
+studio/e2e/screenshots
+examples/express-bookshop/test-results
+**/.env
+**/*.log
