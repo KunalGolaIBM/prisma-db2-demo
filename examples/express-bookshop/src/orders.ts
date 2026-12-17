@@ -7,12 +7,14 @@ export interface OrderInput {
 
 /** Not enough copies of one book. */
 export class OutOfStockError extends Error {
-  constructor(
-    readonly bookId: number,
-    readonly available: number,
-  ) {
+  readonly bookId: number;
+  readonly available: number;
+
+  constructor(bookId: number, available: number) {
     super(`Only ${available} copies of book ${bookId} left`);
     this.name = 'OutOfStockError';
+    this.bookId = bookId;
+    this.available = available;
   }
 }
 

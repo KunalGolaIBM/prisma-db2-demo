@@ -9,8 +9,9 @@
     "seed": "node src/seed.ts",
     "start": "node src/server.ts",
     "check": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests --exclude 'test/**/*.live.test.ts'",
-    "test:live": "vitest run --no-file-parallelism test/*.live.test.ts"
+    "test": "vitest run --passWithNoTests --exclude 'test/**/*.live.test.ts' --exclude 'test/**/*.spec.ts'",
+    "test:live": "vitest run --no-file-parallelism test/*.live.test.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@prisma/orm-family-sql": "8.0.0-rc.28",
@@ -22,9 +23,11 @@
     "prisma-ibm-db2": "file:../../vendor/prisma-ibm-db2-0.1.0.tgz"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/express": "^5.0.6",
     "@types/node": "26.1.2",
     "@types/supertest": "^7.2.1",
+    "esbuild": "^0.28.2",
     "prisma": "8.0.0-rc.43",
     "supertest": "^7.3.2",
     "typescript": "5.9.3",
