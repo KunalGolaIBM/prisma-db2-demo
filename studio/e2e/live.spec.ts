@@ -143,10 +143,12 @@ test('live mode: connect and click through all 12 steps', async ({ page }) => {
   // Step 10: change the business
   await runStep(page, 'Add star ratings');
   await expect(page.locator('#main')).toContainText('ALTER TABLE');
-  // The shop restarts with the new column. Ratings start empty (nothing sets one), so the shop draws stars only for a rated book.
-  await expect(page.frameLocator('iframe.shop-frame').locator('article.book').first()).toBeVisible({ timeout: 30_000 });
+  // The shop restarts with the new column, and the seed rated each book, so the shop draws stars.
+  const shop10 = page.frameLocator('iframe.shop-frame');
+  await expect(shop10.locator('article.book').first()).toBeVisible({ timeout: 30_000 });
+  await expect(shop10.locator('article.book .stars').first()).toBeVisible({ timeout: 15_000 });
   const books = (await (await page.request.get(`${base}/shop/api/books`)).json()).books as Record<string, unknown>[];
-  expect(books.every((b) => 'rating' in b)).toBe(true);
+  expect(books.every((b) => typeof b['rating'] === 'number')).toBe(true);
   await next(page);
 
   // Step 11: an existing database

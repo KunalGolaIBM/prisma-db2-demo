@@ -35,7 +35,10 @@ describe.skipIf(!base)('steps (live)', () => {
 
     const { books } = (await (await fetch('http://127.0.0.1:8096/api/books')).json()) as { books: Record<string, unknown>[] };
     expect(books).toHaveLength(6);
-    for (const book of books) expect(book).toHaveProperty('rating', null);
+    for (const book of books) {
+      expect(book['rating']).toBeGreaterThanOrEqual(3);
+      expect(book['rating']).toBeLessThanOrEqual(5);
+    }
 
     const existing = await runner.run('existing');
     expect(existing.ok).toBe(true);

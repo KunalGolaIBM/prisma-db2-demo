@@ -212,7 +212,10 @@ export class StepRunner {
     const env = (extra: Record<string, string> = {}): Record<string, string> => {
       const base = { ...process.env } as Record<string, string>;
       delete base['DEMO_DB2_URL'];
-      return { ...base, NO_COLOR: '1', DATABASE_URL: conn.url, ...extra };
+      // The pages show plain text. Node warns when both of these are set, so pass neither.
+      delete base['NO_COLOR'];
+      delete base['FORCE_COLOR'];
+      return { ...base, DATABASE_URL: conn.url, ...extra };
     };
     const start = (cmd: string, args: string[], extra: Record<string, string>, onLine: ExecOptions['onLine']) => {
       note(`$ ${[cmd, ...args].join(' ')}`);

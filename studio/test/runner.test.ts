@@ -113,6 +113,24 @@ describe('StepRunner', () => {
     }
   });
 
+  it('does not pass colour settings to commands, so Node prints no NO_COLOR warning', async () => {
+    process.env['FORCE_COLOR'] = '1';
+    process.env['NO_COLOR'] = '1';
+    try {
+      const { exec, calls } = fakeExec();
+      const runner = makeRunner(exec);
+      await runner.prepareUpTo('migrate');
+      expect(calls.length).toBeGreaterThan(0);
+      for (const call of calls) {
+        expect(call.env).not.toHaveProperty('NO_COLOR');
+        expect(call.env).not.toHaveProperty('FORCE_COLOR');
+      }
+    } finally {
+      delete process.env['FORCE_COLOR'];
+      delete process.env['NO_COLOR'];
+    }
+  });
+
   it('stores output with the password redacted, and keeps it for a reloaded page', async () => {
     const { exec } = fakeExec([`connecting with PWD=${PASSWORD} and ${connection.url}`, 'done']);
     const runner = makeRunner(exec);

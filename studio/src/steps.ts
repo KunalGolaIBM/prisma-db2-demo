@@ -183,6 +183,8 @@ export const STEPS: Record<StepId, StepDef> = {
       await ctx.cmd('npx', ['prisma', 'contract', 'emit'], v2);
       await ctx.cmd('npx', ['prisma', 'migration', 'plan', '--name', 'add-rating'], v2);
       await ctx.cmd('npx', ['prisma', 'db', 'migrate', '--yes'], v2);
+      // With the rating column in place, the seed gives each book 3 to 5 stars.
+      await ctx.cmd('npm', ['run', 'seed'], v2);
       await ctx.stopShop();
       await ctx.startShop(v2);
       return { files: readAll(ctx, ['src/prisma/contract-v2.prisma']) };
