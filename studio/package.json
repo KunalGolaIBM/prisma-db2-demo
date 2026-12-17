@@ -1,0 +1,22 @@
+{
+  "name": "db2-demo-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run --exclude '**/*.live.test.ts' --exclude 'e2e/**' --passWithNoTests",
+    "test:live": "vitest run --no-file-parallelism --passWithNoTests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "ibm_db": "^4.1.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "supertest": "^7.1.0",
+    "@types/supertest": "^6.0.0",
+    "typescript": "5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
