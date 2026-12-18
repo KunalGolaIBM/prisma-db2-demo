@@ -72,7 +72,7 @@ describe('TourSource steps', () => {
 });
 
 describe('TourSource shop', () => {
-  it('answers only the recorded exchanges, in order', async () => {
+  it('replays the recorded exchanges exactly when the recorded click comes first', async () => {
     const { source } = make();
     const { gate } = source;
     gate.begin('shop');
@@ -83,36 +83,57 @@ describe('TourSource shop', () => {
     expect(gate.next()).toBeUndefined();
   });
 
-  it('answers notRecorded for any other action and does not move on', async () => {
+  it('answers any other order from the shop rules: stock goes down, the next order id follows the recording', async () => {
     const { source } = make();
     const { gate } = source;
     gate.begin('shop');
     await gate.answer(books);
-    const other = { ...buyOne, body: { customerEmail: 'ada@example.com', lines: [{ bookId: 6, quantity: 3 }] } };
-    expect(await gate.answer(other)).toEqual({ notRecorded: true });
-    expect(await gate.answer({ method: 'GET', path: '/api/other' })).toEqual({ notRecorded: true });
-    expect(gate.next()).toEqual(buyOne); // still the next one to click
-    expect(await gate.answer(buyOne)).toMatchObject({ status: 201 });
-    expect(await gate.answer(buyOne)).toEqual({ notRecorded: true }); // each is answered once
+    const buy = (bookId: number, quantity: number) => ({ ...buyOne, body: { customerEmail: 'ada@example.com', lines: [{ bookId, quantity }] } });
+    expect(await gate.answer(buy(1, 3))).toEqual({ status: 201, body: { orderId: 1, totalCents: 3897 } });
+    expect(await gate.answer(buy(1, 2))).toEqual({ status: 201, body: { orderId: 2, totalCents: 2598 } });
+    const list = (await gate.answer(books)) as { body: { books: { id: number; stock: number }[] } };
+    expect(list.body.books.find((b) => b.id === 1)!.stock).toBe(7);
+    expect(gate.next()).toBeUndefined(); // the suggestion is gone once the visitor clicked something
   });
 
-  it('starts again at the first exchange when the shop page opens again, and keeps steps apart', async () => {
+  it('refuses an order for more than the stock with 409 and leaves the stock unchanged', async () => {
+    const { source } = make();
+    const { gate } = source;
+    gate.begin('shop');
+    await gate.answer(books);
+    const answer = await gate.answer({ ...buyOne, body: { customerEmail: 'ada@example.com', lines: [{ bookId: 6, quantity: 3 }] } });
+    expect(answer).toMatchObject({ status: 409, body: { available: 1 } });
+    const list = (await gate.answer(books)) as { body: { books: { id: number; stock: number }[] } };
+    expect(list.body.books.find((b) => b.id === 6)!.stock).toBe(1);
+  });
+
+  it('keeps the stars of step 10 and answers nothing for a request the shop does not have', async () => {
+    const { source } = make();
+    const { gate } = source;
+    gate.begin('change');
+    const list = (await gate.answer(books)) as { body: { books: { rating?: number }[] } };
+    expect(list.body.books.every((b) => typeof b.rating === 'number')).toBe(true);
+    expect(await gate.answer({ method: 'GET', path: '/api/other' })).toEqual({ notRecorded: true });
+    gate.begin('why'); // a step with nothing recorded
+    expect(await gate.answer(books)).toEqual({ notRecorded: true });
+  });
+
+  it('starts again from the recorded stock when the shop page opens again, and keeps steps apart', async () => {
     const { source } = make();
     const { gate } = source;
     gate.begin('shop');
     await gate.answer(books);
     await gate.answer(buyOne);
     gate.begin('shop');
-    expect(await gate.answer(books)).toMatchObject({ status: 200 });
+    const list = (await gate.answer(books)) as { body: { books: { id: number; stock: number }[] } };
+    expect(list.body.books.find((b) => b.id === 1)!.stock).toBe(12);
+    expect(gate.next()).toEqual(buyOne);
     gate.begin('rollback');
     await gate.answer(books);
     expect(gate.next()?.body).toMatchObject({ lines: [{ bookId: 6, quantity: 3 }] });
-    expect(await gate.answer(buyOne)).toEqual({ notRecorded: true });
-    gate.begin('why'); // a step with nothing recorded
-    expect(await gate.answer(books)).toEqual({ notRecorded: true });
   });
 
-  it('replays the recorded activity of the matching exchange, and nothing for an unrecorded one', async () => {
+  it('replays the recorded activity of an exact exchange, unlabelled', async () => {
     const { source } = make();
     const seen: ActivityEvent[] = [];
     source.activity((e) => seen.push(e));
@@ -125,15 +146,44 @@ describe('TourSource shop', () => {
     expect(seen.map((e) => e.kind)).toEqual(['request', 'prisma', 'sql', 'sql', 'result']);
     expect(seen[0]!.title).toBe('Browser asked: POST /orders');
     expect(new Set(seen.map((e) => e.requestId)).size).toBe(1);
-    const ids = seen.map((e) => e.id);
-    expect(ids).toEqual([...ids].sort((a, b) => a - b));
-    seen.length = 0;
-    await source.gate.answer({ ...buyOne, path: '/api/nothing' });
-    await source.whenReplayed();
-    expect(seen).toEqual([]);
+    expect(seen.some((e) => e.simulated)).toBe(false);
   });
 
-  it('does not repeat event ids when an exchange is replayed after the page reopens', async () => {
+  it('builds the four boxes of a simulated order from the recorded SQL, labelled as simulated', async () => {
+    const { source } = make();
+    const seen: ActivityEvent[] = [];
+    source.activity((e) => seen.push(e));
+    source.gate.begin('shop');
+    await source.gate.answer(books);
+    await source.whenReplayed();
+    seen.length = 0;
+    await source.gate.answer({ ...buyOne, body: { customerEmail: 'ada@example.com', lines: [{ bookId: 6, quantity: 1 }] } });
+    await source.whenReplayed();
+    expect(seen.map((e) => e.kind)).toEqual(['request', 'prisma', 'sql', 'sql', 'result']);
+    expect(seen.every((e) => e.simulated)).toBe(true);
+    expect(seen.find((e) => e.kind === 'prisma')!.detail).toContain('The Last Copy');
+    expect(seen.find((e) => e.kind === 'prisma')!.detail).toContain('quantity: 1');
+    expect(seen.find((e) => e.kind === 'result')!.detail).toContain('Order 1');
+    expect(seen.filter((e) => e.kind === 'sql').map((e) => e.detail)).toEqual(recordings[7]!.exchanges![1]!.activity.filter((e) => e.kind === 'sql').map((e) => e.detail));
+  });
+
+  it('shows the rollback of a simulated refusal with the stock it found', async () => {
+    const { source } = make();
+    const seen: ActivityEvent[] = [];
+    source.activity((e) => seen.push(e));
+    source.gate.begin('shop');
+    await source.gate.answer(books);
+    await source.whenReplayed();
+    seen.length = 0;
+    await source.gate.answer({ ...buyOne, body: { customerEmail: 'ada@example.com', lines: [{ bookId: 6, quantity: 3 }] } });
+    await source.whenReplayed();
+    const last = seen.at(-1)!;
+    expect(last.kind).toBe('rollback');
+    expect(last.simulated).toBe(true);
+    expect(last.detail).toBe('Book 6 has 1 left');
+  });
+
+  it('does not repeat event ids when exchanges are replayed after the page reopens', async () => {
     const { source } = make();
     const ids: number[] = [];
     source.activity((e) => ids.push(e.id));
@@ -143,5 +193,13 @@ describe('TourSource shop', () => {
     }
     await source.whenReplayed();
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('show() marks a step done at once, without replaying it', async () => {
+    const { source, pauses } = make();
+    await source.show('install');
+    expect((await source.state()).statuses.install).toBe('done');
+    expect((await source.result('install'))?.output).toEqual(recordings[2]!.result.output);
+    expect(pauses).toEqual([]);
   });
 });

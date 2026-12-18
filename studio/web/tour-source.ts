@@ -22,13 +22,32 @@ export interface ShopRequest {
 }
 export type ShopAnswer = { status: number; body: unknown } | { notRecorded: true };
 
-/** What the shop in the frame talks to in Tour mode. It answers only what was recorded. */
+/** What the shop in the frame talks to in Tour mode: the recorded answers, then a small simulation of the shop's rules. */
 export interface ShopGate {
   /** The shop page opened for this step: start again at its first recorded exchange. */
   begin(step: string): void;
   answer(request: ShopRequest): Promise<ShopAnswer>;
   /** The next recorded action the visitor can click (a read of the book list needs no click). */
   next(): ShopRequest | undefined;
+}
+
+interface Book {
+  id: number;
+  title: string;
+  priceCents: number;
+  stock: number;
+}
+interface OrderBody {
+  lines?: { bookId: number; quantity: number }[];
+}
+interface ShopState {
+  books: Book[];
+  recorded: NonNullable<TourRecording['exchanges']>;
+  cursor: number;
+  /** True until the visitor places an order that was not recorded. */
+  exact: boolean;
+  list: NonNullable<TourRecording['exchanges']>[number];
+  nextOrderId: number;
 }
 
 const STEP_ORDER: StepId[] = ['why', 'connect', 'install', 'init', 'model', 'migrate', 'backend', 'shop', 'rollback', 'change', 'existing', 'next'];
@@ -51,8 +70,8 @@ export class TourSource implements DataSource {
   readonly #sleep: (ms: number) => Promise<void>;
   readonly #statuses = Object.fromEntries(STEP_ORDER.map((id) => [id, 'idle'])) as Record<StepId, StepStatus>;
   readonly #listeners = new Set<(e: ActivityEvent) => void>();
-  readonly #cursors = new Map<StepId, number>();
   #shopStep: StepId | undefined;
+  #shop: ShopState | undefined;
   #nextEventId = 1;
   #replayNo = 0;
   #replaying: Promise<void> = Promise.resolve();
@@ -125,6 +144,11 @@ export class TourSource implements DataSource {
     return this.#statuses[id] === 'done' ? this.#rec(id)?.result : undefined;
   }
 
+  /** Tour mode: a step is viewable at once. Its recorded output is there without a replay. */
+  async show(id: StepId): Promise<void> {
+    if (RUNS.has(id)) this.#statuses[id] = 'done';
+  }
+
   async prepare(id: StepId): Promise<void> {
     for (const earlier of STEP_ORDER.slice(0, STEP_ORDER.indexOf(id))) {
       if (RUNS.has(earlier)) this.#statuses[earlier] = 'done';
@@ -138,7 +162,6 @@ export class TourSource implements DataSource {
 
   async cleanup(): Promise<void> {
     for (const id of STEP_ORDER) this.#statuses[id] = id === 'connect' ? 'done' : 'idle';
-    this.#cursors.clear();
   }
 
   /** Where the frame for a step loads from. */
@@ -154,29 +177,90 @@ export class TourSource implements DataSource {
   readonly gate: ShopGate = {
     begin: (step) => {
       this.#shopStep = STEP_ORDER.find((s) => s === step);
-      if (this.#shopStep) this.#cursors.set(this.#shopStep, 0);
+      this.#shop = this.#shopStep ? this.#startShop(this.#shopStep) : undefined;
     },
     answer: async (request) => {
-      const step = this.#shopStep;
-      const exchange = step ? this.#rec(step)?.exchanges?.[this.#cursors.get(step) ?? 0] : undefined;
-      if (!step || !exchange || exchange.request.method !== request.method || exchange.request.path !== request.path || !same(exchange.request.body, request.body)) {
-        return { notRecorded: true };
+      const shop = this.#shop;
+      if (!shop) return { notRecorded: true };
+      const exact = shop.exact ? shop.recorded[shop.cursor] : undefined;
+      if (exact && exact.request.method === request.method && exact.request.path === request.path && same(exact.request.body, request.body)) {
+        shop.cursor++;
+        const lines = (request.body as OrderBody | undefined)?.lines;
+        if (exact.response.status === 201 && lines) this.#order(shop, lines[0]!, (exact.response.body as { orderId: number }).orderId);
+        this.#replay(exact.activity);
+        return exact.response;
       }
-      this.#cursors.set(step, (this.#cursors.get(step) ?? 0) + 1);
-      this.#replay(exchange.activity);
-      return exchange.response;
+      return this.#simulate(shop, request);
     },
     next: () => {
-      const step = this.#shopStep;
-      const rest = step ? (this.#rec(step)?.exchanges ?? []).slice(this.#cursors.get(step) ?? 0) : [];
-      return rest.find((e) => e.request.method !== 'GET')?.request;
+      const shop = this.#shop;
+      return shop?.exact ? shop.recorded.slice(shop.cursor).find((e) => e.request.method !== 'GET')?.request : undefined;
     },
   };
 
+  /** The shop of one step: the stock as recorded, and the recorded exchanges still to be replayed as they were. */
+  #startShop(step: StepId): ShopState | undefined {
+    const recorded = this.#rec(step)?.exchanges ?? [];
+    const list = recorded.find((e) => e.request.method === 'GET' && e.response.status === 200);
+    if (!list) return undefined;
+    const done = this.#rec('shop')?.exchanges?.find((e) => e.response.status === 201)?.response.body as { orderId: number } | undefined;
+    return {
+      books: structuredClone((list.response.body as { books: Book[] }).books),
+      recorded,
+      cursor: 0,
+      exact: true,
+      list,
+      // The first order of the shop step has the recorded number; later steps start after it.
+      nextOrderId: (done?.orderId ?? 1) + (step === 'shop' ? 0 : 1),
+    };
+  }
+
+  #order(shop: ShopState, line: { bookId: number; quantity: number }, orderId: number): void {
+    const book = shop.books.find((b) => b.id === line.bookId);
+    if (book) book.stock -= line.quantity;
+    shop.nextOrderId = orderId + 1;
+  }
+
+  /** The shop's rules, for a click that was not recorded: the stock comes from the recording, the SQL is the recorded SQL. */
+  #simulate(shop: ShopState, request: ShopRequest): ShopAnswer {
+    if (request.method === 'GET' && request.path === '/api/books') {
+      this.#replay(shop.list.activity, true);
+      return { status: 200, body: { books: structuredClone(shop.books) } };
+    }
+    const line = (request.body as OrderBody | undefined)?.lines?.[0];
+    const book = shop.books.find((b) => b.id === line?.bookId);
+    if (request.method !== 'POST' || request.path !== '/api/orders' || !line || !book) return { notRecorded: true };
+    shop.exact = false;
+    const refused = line.quantity > book.stock;
+    const template = this.#rec(refused ? 'rollback' : 'shop')?.exchanges?.find((e) => e.response.status === (refused ? 409 : 201));
+    if (!template) return { notRecorded: true };
+    const prisma = `lines: [{ book: "${book.title}", quantity: ${line.quantity} }]`;
+    if (refused) {
+      this.#replay(template.activity, true, (e) => ({
+        ...(e.kind === 'prisma' ? { detail: e.detail?.replace('lines: 1', prisma) } : {}),
+        ...(e.kind === 'rollback' ? { detail: `Book ${book.id} has ${book.stock} left` } : {}),
+      }));
+      return { status: 409, body: { ...(template.response.body as object), ...('bookId' in (template.response.body as object) ? { bookId: book.id } : {}), available: book.stock } };
+    }
+    const orderId = shop.nextOrderId;
+    this.#order(shop, line, orderId);
+    this.#replay(template.activity, true, (e) => ({
+      ...(e.kind === 'prisma' ? { detail: e.detail?.replace('lines: 1', prisma) } : {}),
+      ...(e.kind === 'result' ? { detail: `Order ${orderId} saved. "${book.title}" has ${book.stock} left.` } : {}),
+    }));
+    return { status: 201, body: { orderId, totalCents: book.priceCents * line.quantity } };
+  }
+
   /** Shows the recorded backend events one after the other, with new ids so a second visit does not clash with the first. */
-  #replay(events: ActivityEvent[]): void {
+  #replay(events: ActivityEvent[], simulated = false, patch: (e: ActivityEvent) => Partial<ActivityEvent> = () => ({})): void {
     const no = ++this.#replayNo;
-    const fresh = events.map((e) => ({ ...e, id: this.#nextEventId++, ...(e.requestId ? { requestId: `${no}-${e.requestId}` } : {}) }));
+    const fresh = events.map((e) => ({
+      ...e,
+      ...patch(e),
+      id: this.#nextEventId++,
+      ...(e.requestId ? { requestId: `${no}-${e.requestId}` } : {}),
+      ...(simulated ? { simulated: true } : {}),
+    }));
     this.#replaying = this.#replaying.then(async () => {
       for (const e of fresh) {
         for (const fn of this.#listeners) fn(e);

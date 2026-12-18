@@ -95,6 +95,8 @@ export interface ActivityEvent {
   detail?: string;
   durationMs?: number;
   rows?: number;
+  /** Tour mode: built from a recorded run, not run on Db2 now. */
+  simulated?: boolean;
 }
 
 /** Where the pages get their data: the live studio server, or (later) recordings. */
@@ -115,6 +117,8 @@ export interface DataSource {
   shopFor?(id: StepId): string;
   /** Tour mode: "Recorded on <date> on Db2 <version>, package from <npm | the release file>". */
   banner?(id: StepId): string | undefined;
+  /** Tour mode: shows a step's recorded run at once, without the replay. */
+  show?(id: StepId): Promise<void>;
   /** Calls back for every backend event; returns a function that stops it. */
   activity(onEvent: (e: ActivityEvent) => void): () => void;
   cleanup(): Promise<void>;

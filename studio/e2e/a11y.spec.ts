@@ -51,13 +51,10 @@ test('screenshots of tour steps 6, 8 and 10', async ({ page }) => {
   const shot = (n: number) => page.screenshot({ path: join(import.meta.dirname, 'screenshots', `tour-step-${n}.png`), fullPage: true });
   await page.goto(`${base}/demo.html#step-6`);
   await page.reload();
-  await page.getByRole('button', { name: 'Prepare earlier steps' }).click().catch(() => {});
   await page.waitForTimeout(500);
   await shot(6);
   await page.goto(`${base}/demo.html#step-8`);
   await page.reload();
-  await page.getByRole('button', { name: 'Prepare earlier steps' }).click();
-  await page.getByRole('button', { name: 'Open the shop', exact: true }).click();
   const shop = page.frameLocator('iframe.shop-frame');
   await shop.locator('button.click-here').click();
   await expect(page.locator('.request', { hasText: 'POST /orders' }).first()).toBeVisible();
@@ -65,8 +62,6 @@ test('screenshots of tour steps 6, 8 and 10', async ({ page }) => {
   await shot(8);
   await page.goto(`${base}/demo.html#step-10`);
   await page.reload();
-  await page.getByRole('button', { name: 'Prepare earlier steps' }).click();
-  await page.getByRole('button', { name: 'Add star ratings', exact: true }).click();
   await expect(shop.locator('article.book .stars').first()).toBeVisible();
   await shot(10);
 });

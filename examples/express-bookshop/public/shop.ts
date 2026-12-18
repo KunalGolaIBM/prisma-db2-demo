@@ -9,8 +9,8 @@ interface Book {
 
 const apiBase = document.querySelector<HTMLMetaElement>('meta[name="api-base"]')?.content || '/api';
 
-// In the studio's Tour mode (api-base "tour:") nothing is sent anywhere: the page around the shop answers
-// only the exchanges that were recorded, and says so for anything else.
+// In the studio's Tour mode (api-base "tour:") nothing is sent anywhere: the page around the shop answers from the
+// recordings and a small simulation of the shop's rules.
 interface TourGate {
   begin(step: string): void;
   answer(request: { method: string; path: string; body?: unknown }): Promise<{ status: number; body: unknown } | { notRecorded: true }>;
@@ -31,9 +31,9 @@ async function api(method: string, path: string, body?: unknown): Promise<{ stat
   return { status: res.status, body: await res.json() };
 }
 
-const notRecorded = () => say('Try this in Live mode. The tour only answers the click that was recorded.', true);
+const notRecorded = () => say('The tour cannot answer this. Use Live mode.', true);
 
-/** Tour mode: marks the one button whose click was recorded. */
+/** Tour mode: suggests the click that was recorded. Every other button works too. */
 function showNextClick(): void {
   const lines = (tour?.next()?.body as { lines?: { bookId: number; quantity: number }[] } | undefined)?.lines;
   const line = lines?.[0];

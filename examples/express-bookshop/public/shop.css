@@ -17,5 +17,5 @@ button:hover { background: #0353e9; }
 #banner.sorry { background: #fff1f1; border-left-color: #da1e28; }
 
 /* Tour mode: the one recorded click */
-button.click-here { outline: 3px solid #0f62fe; outline-offset: 2px; background: #edf5ff; font-weight: 600; }
-.click-label { color: #0043ce; }
+button.click-here { outline: 3px solid #0f62fe; outline-offset: 2px; background: #edf5ff; color: #161616; font-weight: 600; }
+.click-label { color: #002d9c; }

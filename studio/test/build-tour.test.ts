@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -39,6 +39,17 @@ describe('buildTour', () => {
       expect(html).not.toMatch(/(?:href|src)="\//);
     }
     expect(readFileSync(join(out, 'index.html'), 'utf8')).toContain('href="demo.html"');
+  });
+
+  it('can build into a folder that already holds other files, and leaves them alone', async () => {
+    mkdirSync(out);
+    writeFileSync(join(out, 'tutorial.md'), 'keep me');
+    await buildTour(recordings, out, { keepOthers: true });
+    expect(readFileSync(join(out, 'tutorial.md'), 'utf8')).toBe('keep me');
+    expect(existsSync(join(out, '.nojekyll'))).toBe(true);
+    expect(existsSync(join(out, 'demo.html'))).toBe(true);
+    await buildTour(recordings, out, { keepOthers: true }); // again: no error, still there
+    expect(existsSync(join(out, 'tutorial.md'))).toBe(true);
   });
 
   it('fails, naming the step, when a recording is missing', async () => {

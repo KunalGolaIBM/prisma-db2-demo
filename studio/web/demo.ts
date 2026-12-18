@@ -1,5 +1,6 @@
 import { initPopover, wrapTerms } from './glossary.ts';
 import { LiveSource } from './live-source.ts';
+import { stepDone } from './progress.ts';
 import { mountSplitView, type SplitView } from './splitview.ts';
 import { dbPillText, type ActivityEvent, type Content, type DataSource, type State, type StepContent, type StepId, type StepOutput, type StepResult } from './types.ts';
 
@@ -73,10 +74,16 @@ export async function startDemo(source: DataSource): Promise<void> {
   const uis = new Map<StepId, RunUi>();
   let events: ActivityEvent[] = [];
   const seen = new Set<number>();
+  const seenKeys = new Set<string>();
+  let eventNo = 0;
   let log: { what: string; why: string; bad?: boolean }[] = [];
   let split: SplitView | undefined;
   let stopActivity: (() => void) | undefined;
   let connectPanel: HTMLElement | undefined;
+  // For the green ticks of the steps that run nothing.
+  const viewed = new Set<StepId>();
+  const leftForward = new Set<StepId>();
+  const refused = new Set<StepId>();
 
   initPopover(document, glossary);
   $('story-title').textContent = story.title;
@@ -111,7 +118,8 @@ export async function startDemo(source: DataSource): Promise<void> {
     const ol = $('stepnav');
     ol.replaceChildren();
     steps.forEach((s, i) => {
-      const li = h('li', `${i === index ? 'current' : ''} ${statusOf(s.id) === 'done' ? 'done' : ''}`.trim());
+      const tick = stepDone(s.id, RUNS[s.id], statusOf(s.id), { viewed: viewed.has(s.id), leftForward: leftForward.has(s.id), refused: refused.has(s.id) });
+      const li = h('li', `${i === index ? 'current' : ''} ${tick ? 'done' : ''}`.trim());
       const b = h('button');
       b.type = 'button';
       b.append(h('span', 'num', String(i + 1)), document.createTextNode(s.navLabel));
@@ -131,9 +139,17 @@ export async function startDemo(source: DataSource): Promise<void> {
   // ---- activity from the shop ----
   function ensureActivity(): void {
     if (stopActivity) return;
-    stopActivity = source.activity((e) => {
-      if (seen.has(e.id)) return;
+    stopActivity = source.activity((incoming) => {
+      // The shop starts counting again when it restarts, so an event is known by its request as well, and gets an id of its own here.
+      const key = `${incoming.requestId ?? ''}:${incoming.id}`;
+      if (seenKeys.has(key)) return;
+      seenKeys.add(key);
+      const e = { ...incoming, id: ++eventNo };
       seen.add(e.id);
+      if (e.kind === 'rollback') {
+        refused.add('rollback');
+        drawNav();
+      }
       events.push(e);
       if (events.length > 300) events = events.slice(-300);
       split?.add(e);
@@ -170,7 +186,7 @@ export async function startDemo(source: DataSource): Promise<void> {
             const pre = h('pre');
             // Parameter values are never sent, and a connection address would be masked anyway.
             pre.textContent = (e.detail ?? '').replace(/:\/\/[^@\s/]+@/g, '://***@');
-            d.append(pre, h('div', 'stat', `${e.durationMs ?? 0} ms${e.rows !== undefined ? ` · ${e.rows} rows` : ''}`));
+            d.append(pre, h('div', 'stat', `${e.durationMs ?? 0} ms${e.rows !== undefined ? ` · ${e.rows} rows` : ''}${e.simulated ? ' · simulated from a recorded run' : ''}`));
             return d;
           })
         : [h('p', 'small hood-muted', 'No SQL yet. Open the shop and click something.')]),
@@ -192,6 +208,7 @@ export async function startDemo(source: DataSource): Promise<void> {
   }
 
   function needsEarlier(id: StepId): boolean {
+    if (source.mode === 'tour') return false; // every step can be opened on its own
     const i = steps.findIndex((s) => s.id === id);
     return steps.slice(0, i).some((s) => RUNS[s.id] && statusOf(s.id) !== 'done');
   }
@@ -269,7 +286,8 @@ export async function startDemo(source: DataSource): Promise<void> {
       host.id = 'split-host';
       ui.result.append(host);
       split = mountSplitView(host, shopUrl(id));
-      for (const e of events) split.add(e);
+      ensureActivity();
+      if (source.mode === 'live') for (const e of events) split.add(e); // the tour shop of each step starts empty
     }
     glossify(ui.result);
   }
@@ -279,7 +297,7 @@ export async function startDemo(source: DataSource): Promise<void> {
     busy.add(id);
     buffers.set(id, []);
     uis.get(id)?.term.replaceChildren();
-    if (id === 'change') haltActivity(); // the shop restarts, so its feed stops for a moment
+    if (id === 'change') haltActivity(); // the shop restarts, so its feed stops for a moment; it is opened again when the step ends
     if (uis.has(id)) setStatus(uis.get(id)!, id);
     const started = Date.now();
     let failed = '';
@@ -363,16 +381,23 @@ export async function startDemo(source: DataSource): Promise<void> {
     setStatus(ui, id);
 
     for (const out of buffers.get(id) ?? []) appendLine(term, out);
+    const present = async () => {
+      const r = results.get(id) ?? (await source.result(id));
+      if (!r) return;
+      results.set(id, r);
+      if (!buffers.get(id)?.length) for (const out of r.output) appendLine(term, out);
+      if (uis.get(id) === ui) renderResult(id, ui, r);
+    };
     const st = statusOf(id);
     if (st === 'running' && !busy.has(id)) void run(id); // the page was reloaded during the step: join it
-    else if (st === 'done' && !busy.has(id)) {
-      void (async () => {
-        const r = results.get(id) ?? (await source.result(id));
-        if (!r) return;
-        results.set(id, r);
-        if (!buffers.get(id)?.length) for (const out of r.output) appendLine(term, out);
-        if (uis.get(id) === ui) renderResult(id, ui, r);
-      })();
+    else if (st === 'done' && !busy.has(id)) void present();
+    else if (st === 'idle' && source.show) {
+      // Tour mode: the recorded run is there at once.
+      void source.show(id).then(refresh).then(() => {
+        if (uis.get(id) !== ui) return;
+        setStatus(ui, id);
+        return present();
+      });
     }
     return panel;
   }
@@ -550,6 +575,8 @@ export async function startDemo(source: DataSource): Promise<void> {
     }
     $('back-btn').toggleAttribute('disabled', index === 0);
     $('next-btn').hidden = index === steps.length - 1;
+    $('home-btn').hidden = index !== steps.length - 1;
+    viewed.add(s.id);
     drawNav();
     glossify(document.getElementById('main')!);
     document.title = `${s.navLabel} · ${story.title}`;
@@ -557,14 +584,14 @@ export async function startDemo(source: DataSource): Promise<void> {
 
   function rollbackPanel(s: StepContent): HTMLElement {
     const panel = h('div', 'panel');
-    if (statusOf('shop') === 'done') {
+    if (source.mode === 'tour' || statusOf('shop') === 'done') {
       ensureActivity();
       const host = h('div');
       host.id = 'split-host';
       panel.append(h('p', 'small muted', `Try it: ${s.liveButton ?? ''}. The right side shows what Db2 did.`));
       panel.append(host);
       split = mountSplitView(host, shopUrl(s.id));
-      for (const e of events) split.add(e);
+      if (source.mode === 'live') for (const e of events) split.add(e);
       return panel;
     }
     const msg = h('p', 'note', state.connected ? 'The shop is not open yet. Open it first, or let the studio run the earlier steps for you.' : 'Connect to Db2 first (step 2).');
@@ -591,6 +618,7 @@ export async function startDemo(source: DataSource): Promise<void> {
   }
 
   function go(i: number): void {
+    if (i > index) leftForward.add(steps[index]!.id);
     index = Math.max(0, Math.min(steps.length - 1, i));
     history.replaceState(null, '', `#step-${index + 1}`);
     renderStep();
@@ -645,6 +673,7 @@ export async function startDemo(source: DataSource): Promise<void> {
       await source.cleanup();
       events = [];
       seen.clear();
+      seenKeys.clear();
       log = [];
       buffers.clear();
       results.clear();

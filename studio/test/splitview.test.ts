@@ -1,5 +1,6 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { groupActivity, visibleGroups } from '../web/splitview.ts';
+import { groupActivity, renderGroup, visibleGroups } from '../web/splitview.ts';
 import type { ActivityEvent } from '../web/types.ts';
 
 let id = 0;
@@ -85,5 +86,14 @@ describe('visibleGroups', () => {
 
   it('keeps only the newest few', () => {
     expect(visibleGroups(build(...Array(8).fill('POST /orders')), 3)).toHaveLength(3);
+  });
+});
+
+describe('simulated requests', () => {
+  it('say so in the request card', () => {
+    const [g] = groupActivity([ev('s', 'request', 'Browser asked: POST /orders', { simulated: true }), ev('s', 'result', 'Answered 201', { simulated: true })]);
+    expect(renderGroup(g!).textContent).toContain('Simulated in Tour mode from the SQL recorded in a real run. Use Live mode to run it on your own Db2.');
+    const [r] = groupActivity([ev('r', 'request', 'Browser asked: POST /orders'), ev('r', 'result', 'Answered 201')]);
+    expect(renderGroup(r!).textContent).not.toContain('Simulated');
   });
 });

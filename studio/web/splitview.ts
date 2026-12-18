@@ -11,6 +11,8 @@ export interface RequestGroup {
   sql: ActivityEvent[];
   /** ④ The result: answered, rolled back, or an error. */
   outcome?: ActivityEvent;
+  /** Tour mode: built from recorded SQL, not run now. */
+  simulated?: boolean;
   firstId: number;
 }
 
@@ -26,6 +28,7 @@ export function groupActivity(events: ActivityEvent[]): RequestGroup[] {
       g = { requestId: e.requestId, prisma: [], sql: [], firstId: e.id };
       groups.set(e.requestId, g);
     }
+    if (e.simulated) g.simulated = true;
     if (e.kind === 'request') g.request = e;
     else if (e.kind === 'prisma') g.prisma.push(e);
     else if (e.kind === 'sql') g.sql.push(e);
@@ -43,6 +46,8 @@ export function visibleGroups(groups: RequestGroup[], keep = 5): RequestGroup[] 
   const interesting = groups.filter((g) => !isRead(g));
   return (interesting.length ? interesting : groups.slice(-1)).slice(-keep).reverse();
 }
+
+export const SIMULATED = 'Simulated in Tour mode from the SQL recorded in a real run. Use Live mode to run it on your own Db2.';
 
 const NUMBERS = { 1: '①', 2: '②', 3: '③', 4: '④' } as const;
 
@@ -79,7 +84,9 @@ export function renderGroup(g: RequestGroup): HTMLElement {
   if (g.sql.length === 0) three.body.append(node('span', 'muted', 'Waiting for Db2.'));
   for (const s of g.sql) {
     const line = node('div', 'sql-line');
-    line.append(node('code', '', s.detail ?? s.title));
+    const code = node('code', '', s.detail ?? s.title);
+    code.tabIndex = 0; // a long statement scrolls, so the keyboard must reach it
+    line.append(code);
     if (s.durationMs !== undefined) line.append(node('span', 'ms', `${s.durationMs} ms`));
     three.body.append(line);
   }
@@ -93,6 +100,7 @@ export function renderGroup(g: RequestGroup): HTMLElement {
   }
 
   card.append(one.box, two.box, three.box, four.box);
+  if (g.simulated) card.append(node('p', 'muted simulated-note', SIMULATED));
   return card;
 }
 
