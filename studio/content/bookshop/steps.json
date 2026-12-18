@@ -92,7 +92,7 @@
       "whatToSay": "The shop is an ordinary website. Click Buy and watch the right side: the request, the Prisma code, the SQL Db2 ran, and the saved order. This is what an app on Db2 looks like.",
       "tip": "Click Buy once and give the right side a few seconds. Ask the room which of the four boxes they want to see again.",
       "liveButton": "Open the shop",
-      "tourNote": "Tour mode replays a real run. Only the highlighted buttons work. Other buttons say: Try this in Live mode."
+      "tourNote": "Tour mode replays a real run. Click any Buy button: the shop and the SQL on the right are rebuilt from what was recorded, and the panel says so. Use Live mode to run it on your own Db2."
     },
     {
       "id": "rollback",

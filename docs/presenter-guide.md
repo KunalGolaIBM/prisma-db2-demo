@@ -7,7 +7,7 @@ You do not need to know Db2 or Prisma. The page tells you what is happening, and
 1. Run the [smoke check](../scripts/demo-smoke.md).
 2. Open <http://127.0.0.1:8095> and connect to your Db2 once. Run all 12 steps, then press **Clean up this demo**. Now you know it works on this network.
 3. Close other windows and make the browser full screen. Keep the **Under the hood** panel closed until step 8.
-4. No Db2 on hand, or presenting from a link? Use Tour mode. The steps are the same, the shop only answers the highlighted buttons, and every panel says when it was recorded.
+4. No Db2 on hand, or presenting from a link? Use Tour mode. The steps are the same, you can click any Buy button (the answers are rebuilt from the recording and labelled as simulated), and every panel says when it was recorded.
 
 **The shape of the talk**: steps 1 and 2 say why it matters (2 minutes). Steps 3 to 7 build the app (4 minutes). Steps 8 to 10 show it working and changing (3 minutes). Steps 11 and 12 close (1 minute).
 
@@ -97,7 +97,7 @@ You do not need to know Db2 or Prisma. The page tells you what is happening, and
 
 **Tip:** Click Buy once and give the right side a few seconds. Ask the room which of the four boxes they want to see again.
 
-**In Tour mode:** Tour mode replays a real run. Only the highlighted buttons work. Other buttons say: Try this in Live mode.
+**In Tour mode:** Tour mode replays a real run. Click any Buy button: the shop and the SQL on the right are rebuilt from what was recorded, and the panel says so. Use Live mode to run it on your own Db2.
 
 ## 9. Safe by default (about 1 min)
 
