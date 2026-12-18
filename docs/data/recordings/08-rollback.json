@@ -1,0 +1,252 @@
+{
+  "story": "bookshop",
+  "step": "rollback",
+  "recordedAt": "2026-12-17T18:32:20.565Z",
+  "db2Version": "12.1.6.0",
+  "packageSource": "tarball",
+  "versions": {
+    "node": "25.0.0"
+  },
+  "result": {
+    "id": "rollback",
+    "ok": true,
+    "startedAt": "2026-12-17T18:32:20.565Z",
+    "durationMs": 0,
+    "output": []
+  },
+  "exchanges": [
+    {
+      "action": "GET /api/books",
+      "request": {
+        "method": "GET",
+        "path": "/api/books"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "books": [
+            {
+              "id": 4,
+              "title": "A Field Guide to Clouds",
+              "author": "Jonas Lindqvist",
+              "priceCents": 2200,
+              "stock": 5
+            },
+            {
+              "id": 2,
+              "title": "Maps of Nowhere",
+              "author": "Mira Okafor",
+              "priceCents": 1850,
+              "stock": 7
+            },
+            {
+              "id": 5,
+              "title": "Salt and Signal",
+              "author": "Priya Raman",
+              "priceCents": 1575,
+              "stock": 10
+            },
+            {
+              "id": 6,
+              "title": "The Last Copy",
+              "author": "Priya Raman",
+              "priceCents": 1999,
+              "stock": 1
+            },
+            {
+              "id": 1,
+              "title": "The Quiet Harbour",
+              "author": "Mira Okafor",
+              "priceCents": 1299,
+              "stock": 12
+            },
+            {
+              "id": 3,
+              "title": "Winter Ledger",
+              "author": "Jonas Lindqvist",
+              "priceCents": 999,
+              "stock": 20
+            }
+          ]
+        }
+      },
+      "activity": [
+        {
+          "id": 18,
+          "at": "2026-12-17T18:31:59.994Z",
+          "requestId": "a5376f6d-5c9e-4925-b798-048c331f9d49",
+          "kind": "request",
+          "title": "Browser asked: GET /books"
+        },
+        {
+          "id": 19,
+          "at": "2026-12-17T18:31:59.999Z",
+          "requestId": "a5376f6d-5c9e-4925-b798-048c331f9d49",
+          "kind": "sql",
+          "title": "SELECT from LATERAL",
+          "detail": "SELECT \"Book\".\"authorId\", \"Book\".\"id\", \"Book\".\"isbn\", \"Book\".\"priceCents\", \"Book\".\"stock\", \"Book\".\"title\", (SELECT COALESCE(JSON_ARRAYAGG(JSON_OBJECT(KEY 'id' VALUE \"author__rows\".\"id\", KEY 'name' VALUE \"author__rows\".\"name\") FORMAT JSON), '[]') AS \"author\" FROM LATERAL (SELECT \"Author\".\"id\", \"Author\".\"name\" FROM \"Author\" WHERE \"Author\".\"id\" = \"Book\".\"authorId\") AS \"author__rows\") AS \"author\" FROM \"Book\" ORDER BY \"Book\".\"title\" ASC",
+          "durationMs": 5,
+          "rows": 6
+        },
+        {
+          "id": 20,
+          "at": "2026-12-17T18:32:00.000Z",
+          "requestId": "a5376f6d-5c9e-4925-b798-048c331f9d49",
+          "kind": "result",
+          "title": "Answered 200"
+        }
+      ]
+    },
+    {
+      "action": "POST /api/orders",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "customerEmail": "ada@example.com",
+          "lines": [
+            {
+              "bookId": 6,
+              "quantity": 3
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "out_of_stock",
+          "bookId": 6,
+          "available": 1
+        }
+      },
+      "activity": [
+        {
+          "id": 21,
+          "at": "2026-12-17T18:32:00.025Z",
+          "requestId": "11017332-a43d-417a-81a2-e68c4588c52a",
+          "kind": "request",
+          "title": "Browser asked: POST /orders"
+        },
+        {
+          "id": 22,
+          "at": "2026-12-17T18:32:00.025Z",
+          "requestId": "11017332-a43d-417a-81a2-e68c4588c52a",
+          "kind": "prisma",
+          "title": "Prisma call",
+          "detail": "db.orm.Order.create({ customer: \"ada@example.com\", lines: 1 })"
+        },
+        {
+          "id": 23,
+          "at": "2026-12-17T18:32:00.037Z",
+          "requestId": "11017332-a43d-417a-81a2-e68c4588c52a",
+          "kind": "sql",
+          "title": "SELECT from Customer",
+          "detail": "SELECT \"Customer\".\"email\", \"Customer\".\"id\", \"Customer\".\"name\" FROM \"Customer\" WHERE \"Customer\".\"email\" = ? FETCH FIRST 1 ROWS ONLY",
+          "durationMs": 11,
+          "rows": 1
+        },
+        {
+          "id": 24,
+          "at": "2026-12-17T18:32:00.039Z",
+          "requestId": "11017332-a43d-417a-81a2-e68c4588c52a",
+          "kind": "sql",
+          "title": "SELECT from Book",
+          "detail": "SELECT \"Book\".\"authorId\", \"Book\".\"id\", \"Book\".\"isbn\", \"Book\".\"priceCents\", \"Book\".\"stock\", \"Book\".\"title\" FROM \"Book\" WHERE \"Book\".\"id\" = ? FETCH FIRST 1 ROWS ONLY",
+          "durationMs": 2,
+          "rows": 1
+        },
+        {
+          "id": 25,
+          "at": "2026-12-17T18:32:00.040Z",
+          "requestId": "11017332-a43d-417a-81a2-e68c4588c52a",
+          "kind": "rollback",
+          "title": "Not enough stock: the whole order was rolled back",
+          "detail": "Book 6 has 1 left"
+        }
+      ]
+    },
+    {
+      "action": "GET /api/books",
+      "request": {
+        "method": "GET",
+        "path": "/api/books"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "books": [
+            {
+              "id": 4,
+              "title": "A Field Guide to Clouds",
+              "author": "Jonas Lindqvist",
+              "priceCents": 2200,
+              "stock": 5
+            },
+            {
+              "id": 2,
+              "title": "Maps of Nowhere",
+              "author": "Mira Okafor",
+              "priceCents": 1850,
+              "stock": 7
+            },
+            {
+              "id": 5,
+              "title": "Salt and Signal",
+              "author": "Priya Raman",
+              "priceCents": 1575,
+              "stock": 10
+            },
+            {
+              "id": 6,
+              "title": "The Last Copy",
+              "author": "Priya Raman",
+              "priceCents": 1999,
+              "stock": 1
+            },
+            {
+              "id": 1,
+              "title": "The Quiet Harbour",
+              "author": "Mira Okafor",
+              "priceCents": 1299,
+              "stock": 12
+            },
+            {
+              "id": 3,
+              "title": "Winter Ledger",
+              "author": "Jonas Lindqvist",
+              "priceCents": 999,
+              "stock": 20
+            }
+          ]
+        }
+      },
+      "activity": [
+        {
+          "id": 26,
+          "at": "2026-12-17T18:32:00.057Z",
+          "requestId": "03fc38d7-46b5-482b-bde5-155cc9a74c6a",
+          "kind": "request",
+          "title": "Browser asked: GET /books"
+        },
+        {
+          "id": 27,
+          "at": "2026-12-17T18:32:00.066Z",
+          "requestId": "03fc38d7-46b5-482b-bde5-155cc9a74c6a",
+          "kind": "sql",
+          "title": "SELECT from LATERAL",
+          "detail": "SELECT \"Book\".\"authorId\", \"Book\".\"id\", \"Book\".\"isbn\", \"Book\".\"priceCents\", \"Book\".\"stock\", \"Book\".\"title\", (SELECT COALESCE(JSON_ARRAYAGG(JSON_OBJECT(KEY 'id' VALUE \"author__rows\".\"id\", KEY 'name' VALUE \"author__rows\".\"name\") FORMAT JSON), '[]') AS \"author\" FROM LATERAL (SELECT \"Author\".\"id\", \"Author\".\"name\" FROM \"Author\" WHERE \"Author\".\"id\" = \"Book\".\"authorId\") AS \"author__rows\") AS \"author\" FROM \"Book\" ORDER BY \"Book\".\"title\" ASC",
+          "durationMs": 7,
+          "rows": 6
+        },
+        {
+          "id": 28,
+          "at": "2026-12-17T18:32:00.067Z",
+          "requestId": "03fc38d7-46b5-482b-bde5-155cc9a74c6a",
+          "kind": "result",
+          "title": "Answered 200"
+        }
+      ]
+    }
+  ]
+}

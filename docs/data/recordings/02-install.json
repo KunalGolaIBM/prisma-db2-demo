@@ -1,0 +1,288 @@
+{
+  "story": "bookshop",
+  "step": "install",
+  "recordedAt": "2026-12-17T18:32:20.565Z",
+  "db2Version": "12.1.6.0",
+  "packageSource": "tarball",
+  "versions": {
+    "node": "25.0.0"
+  },
+  "result": {
+    "id": "install",
+    "ok": true,
+    "startedAt": "2026-12-17T18:30:32.960Z",
+    "durationMs": 53787,
+    "output": [
+      {
+        "stream": "note",
+        "text": "$ npm install --prefer-offline",
+        "at": 2
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE Unsupported engine {",
+        "at": 7691
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE   package: 'prisma@8.0.0-rc.43',",
+        "at": 7691
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE   required: { node: '^22.18.0 || ^24.11.0 || >=26.0.0' },",
+        "at": 7691
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE   current: { node: 'v25.0.0', npm: '11.6.2' }",
+        "at": 7691
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE }",
+        "at": 7691
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE Unsupported engine {",
+        "at": 7696
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE   package: '@prisma/composer@0.43.0',",
+        "at": 7696
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE   required: { node: '^22.18.0 || ^24.11.0 || >=26.0.0' },",
+        "at": 7696
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE   current: { node: 'v25.0.0', npm: '11.6.2' }",
+        "at": 7696
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE }",
+        "at": 7696
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE Unsupported engine {",
+        "at": 7696
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE   package: '@prisma/composer-cli@0.43.0',",
+        "at": 7696
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE   required: { node: '^22.18.0 || ^24.11.0 || >=26.0.0' },",
+        "at": 7696
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE   current: { node: 'v25.0.0', npm: '11.6.2' }",
+        "at": 7696
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE }",
+        "at": 7696
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE Unsupported engine {",
+        "at": 7696
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE   package: '@prisma/composer-prisma-cloud@0.43.0',",
+        "at": 7696
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE   required: { node: '^22.18.0 || ^24.11.0 || >=26.0.0' },",
+        "at": 7696
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE   current: { node: 'v25.0.0', npm: '11.6.2' }",
+        "at": 7696
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn EBADENGINE }",
+        "at": 7696
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn deprecated dts-resolver@3.0.0: Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration",
+        "at": 9620
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn deprecated yuku-parser@0.8.7: Yuku is now one package with one core. Use \"yuku\" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.",
+        "at": 9641
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn deprecated yuku-ast@0.8.7: Yuku is now one package with one core. Use \"yuku\" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.",
+        "at": 9657
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn deprecated yuku-codegen@0.8.7: Yuku is now one package with one core. Use \"yuku\" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.",
+        "at": 9657
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn deprecated @yuku-codegen/binding-darwin-arm64@0.8.7: yuku-codegen is pure JavaScript since 0.14",
+        "at": 9730
+      },
+      {
+        "stream": "stderr",
+        "text": "npm warn deprecated @yuku-parser/binding-darwin-arm64@0.8.7: yuku-parser runs on yuku-core since 0.14",
+        "at": 9801
+      },
+      {
+        "stream": "stdout",
+        "text": "",
+        "at": 52882
+      },
+      {
+        "stream": "stdout",
+        "text": "added 425 packages, and audited 426 packages in 53s",
+        "at": 52883
+      },
+      {
+        "stream": "stdout",
+        "text": "",
+        "at": 52883
+      },
+      {
+        "stream": "stdout",
+        "text": "110 packages are looking for funding",
+        "at": 52883
+      },
+      {
+        "stream": "stdout",
+        "text": "  run `npm fund` for details",
+        "at": 52883
+      },
+      {
+        "stream": "stdout",
+        "text": "",
+        "at": 52888
+      },
+      {
+        "stream": "stdout",
+        "text": "1 high severity vulnerability",
+        "at": 52888
+      },
+      {
+        "stream": "stdout",
+        "text": "",
+        "at": 52888
+      },
+      {
+        "stream": "stdout",
+        "text": "To address all issues, run:",
+        "at": 52888
+      },
+      {
+        "stream": "stdout",
+        "text": "  npm audit fix",
+        "at": 52889
+      },
+      {
+        "stream": "stdout",
+        "text": "",
+        "at": 52889
+      },
+      {
+        "stream": "stdout",
+        "text": "Run `npm audit` for details.",
+        "at": 52889
+      },
+      {
+        "stream": "note",
+        "text": "$ npm ls --depth=0",
+        "at": 53023
+      },
+      {
+        "stream": "stdout",
+        "text": "db2-books@ .",
+        "at": 53770
+      },
+      {
+        "stream": "stdout",
+        "text": "+-- @prisma/orm-family-sql@8.0.0-rc.28",
+        "at": 53770
+      },
+      {
+        "stream": "stdout",
+        "text": "+-- @prisma/orm-framework@8.0.0-rc.28",
+        "at": 53770
+      },
+      {
+        "stream": "stdout",
+        "text": "+-- @prisma/orm-toolchain@8.0.0-rc.28",
+        "at": 53770
+      },
+      {
+        "stream": "stdout",
+        "text": "+-- @types/express@5.0.6",
+        "at": 53770
+      },
+      {
+        "stream": "stdout",
+        "text": "+-- @types/node@26.1.2",
+        "at": 53771
+      },
+      {
+        "stream": "stdout",
+        "text": "+-- dotenv@17.4.2",
+        "at": 53771
+      },
+      {
+        "stream": "stdout",
+        "text": "+-- esbuild@0.28.2",
+        "at": 53771
+      },
+      {
+        "stream": "stdout",
+        "text": "+-- express@5.3.0",
+        "at": 53771
+      },
+      {
+        "stream": "stdout",
+        "text": "+-- ibm_db@4.1.1",
+        "at": 53771
+      },
+      {
+        "stream": "stdout",
+        "text": "+-- prisma-ibm-db2@0.1.0",
+        "at": 53771
+      },
+      {
+        "stream": "stdout",
+        "text": "+-- prisma@8.0.0-rc.43",
+        "at": 53771
+      },
+      {
+        "stream": "stdout",
+        "text": "`-- typescript@5.9.3",
+        "at": 53771
+      },
+      {
+        "stream": "stdout",
+        "text": "",
+        "at": 53771
+      }
+    ]
+  }
+}

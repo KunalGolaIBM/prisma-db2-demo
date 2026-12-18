@@ -1,0 +1,21 @@
+:root { --blue: #0f62fe; --grey: #f4f4f4; --line: #e0e0e0; --ink: #161616; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'IBM Plex Sans', system-ui, sans-serif; background: var(--grey); color: var(--ink); }
+header { background: var(--blue); color: #fff; padding: 16px 24px; }
+h1 { margin: 0; font-size: 20px; font-weight: 600; }
+main { max-width: 960px; margin: 0 auto; padding: 24px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.book { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.book h2 { margin: 0 0 4px; font-size: 16px; }
+.book p { margin: 4px 0; color: #525252; font-size: 14px; }
+.book .price { color: var(--ink); font-weight: 600; }
+.stars { color: #b28600; letter-spacing: 2px; }
+.buttons { display: flex; gap: 8px; margin-top: 12px; }
+button { font: inherit; font-size: 14px; padding: 8px 14px; border: 0; border-radius: 4px; background: var(--blue); color: #fff; cursor: pointer; }
+button:hover { background: #0353e9; }
+#banner { padding: 12px 16px; border-radius: 4px; background: #d0e2ff; border-left: 4px solid var(--blue); }
+#banner.sorry { background: #fff1f1; border-left-color: #da1e28; }
+
+/* Tour mode: the one recorded click */
+button.click-here { outline: 3px solid #0f62fe; outline-offset: 2px; background: #edf5ff; color: #161616; font-weight: 600; }
+.click-label { color: #002d9c; }

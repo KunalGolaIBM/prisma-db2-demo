@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Db2 + Prisma demo studio</title>
+<meta name="studio-mode" content="tour">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark">IBM</span><span>Db2 <b>+ Prisma demo studio</b> <span class="subtitle" id="story-title"></span></span></a>
+  <div class="topbar-right">
+    <span id="mode-badge" class="badge"></span>
+    <span id="db-pill" class="pill pill-off" role="status" aria-live="polite">Db2 not connected</span>
+    <button id="hood-toggle" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="hood">Under the hood</button>
+    <a class="back" href="index.html">All demos</a>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="steps" aria-label="Demo steps">
+    <div>
+      <p class="eyebrow">PRESENTER GUIDE</p>
+      <ol id="stepnav"></ol>
+    </div>
+    <div class="nav-actions">
+      <button id="glossary-btn" class="btn btn-ghost small" type="button">Glossary</button>
+      <button id="cleanup-btn" class="btn btn-ghost small" type="button">Clean up this demo</button>
+      <p class="small muted">This removes only what this demo made in Db2, after you confirm.</p>
+    </div>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <section class="hero">
+      <p class="eyebrow" id="step-label"></p>
+      <h1 id="headline"></h1>
+      <p class="intro" id="intro" data-gloss></p>
+      <div class="progress-track" role="progressbar" aria-label="Demo progress" aria-valuemin="1" aria-valuemax="12"><span id="progress-fill"></span></div>
+      <div class="flow" id="flow" aria-label="How this step flows"></div>
+    </section>
+
+    <p id="tour-note" class="note" hidden data-gloss></p>
+    <section id="evidence" class="evidence" aria-label="What happened"></section>
+
+    <section class="say" aria-labelledby="say-title">
+      <h2 id="say-title" class="eyebrow">WHAT TO SAY</h2>
+      <p id="say" data-gloss></p>
+    </section>
+    <aside class="presenter-tip"><strong>Presenter tip</strong><p id="tip" data-gloss></p></aside>
+
+    <div class="actions pager">
+      <button id="back-btn" class="btn btn-secondary" type="button">Back</button>
+      <a id="home-btn" class="btn btn-secondary" href="index.html" hidden>Back to home</a>
+      <button id="next-btn" class="btn btn-primary" type="button">Next step</button>
+    </div>
+    <footer class="demo-footer">Fictional examples for demonstration only. Db2 is a separate service. The password stays in this computer's memory.</footer>
+  </main>
+
+  <aside id="hood" class="hood" aria-label="Under the hood" hidden>
+    <h2>Under the hood</h2>
+    <div class="hood-tabs" role="tablist" aria-label="Under the hood">
+      <button class="hood-tab" id="tab-activity" type="button" role="tab" aria-selected="true" aria-controls="view-activity">Activity</button>
+      <button class="hood-tab" id="tab-sql" type="button" role="tab" aria-selected="false" aria-controls="view-sql" tabindex="-1">Db2 SQL</button>
+    </div>
+    <section id="view-activity" role="tabpanel" aria-labelledby="tab-activity">
+      <p class="small hood-muted">What happened, in order, in everyday words.</p>
+      <div id="activity-list"></div>
+    </section>
+    <section id="view-sql" role="tabpanel" aria-labelledby="tab-sql" hidden>
+      <p class="small hood-muted">Every statement Db2 ran for the shop, with how long it took. No passwords are ever shown.</p>
+      <div id="sql-list"></div>
+    </section>
+  </aside>
+</div>
+
+<dialog id="glossary-dialog" aria-labelledby="glossary-title">
+  <h2 id="glossary-title">Glossary</h2>
+  <dl id="glossary-list"></dl>
+  <form method="dialog"><button class="btn btn-primary" type="submit">Close</button></form>
+</dialog>
+<dialog id="cleanup-dialog" aria-labelledby="cleanup-title">
+  <h2 id="cleanup-title">Clean up this demo?</h2>
+  <p>This stops the shop and removes the tables the demo made in Db2. Your other data is not touched.</p>
+  <div class="dialog-actions">
+    <button id="cleanup-yes" class="btn btn-primary" type="button">Clean up</button>
+    <button id="cleanup-no" class="btn btn-secondary" type="button">Keep everything</button>
+  </div>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="tour.js"></script>
+</body>
+</html>

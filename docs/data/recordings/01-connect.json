@@ -1,0 +1,23 @@
+{
+  "story": "bookshop",
+  "step": "connect",
+  "recordedAt": "2026-12-17T18:32:20.565Z",
+  "db2Version": "12.1.6.0",
+  "packageSource": "tarball",
+  "versions": {
+    "node": "25.0.0"
+  },
+  "result": {
+    "id": "connect",
+    "ok": true,
+    "startedAt": "2026-12-17T18:30:32.870Z",
+    "durationMs": 1,
+    "output": [
+      {
+        "stream": "note",
+        "text": "Connected to db2://db2inst1:****@127.0.0.1:50001/TESTDB?CurrentSchema=DEMO_BOOKSHOP (Db2 12.1.6.0)",
+        "at": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "story": "bookshop",
+  "step": "existing",
+  "recordedAt": "2026-12-17T18:32:20.565Z",
+  "db2Version": "12.1.6.0",
+  "packageSource": "tarball",
+  "versions": {
+    "node": "25.0.0"
+  },
+  "result": {
+    "id": "existing",
+    "ok": true,
+    "startedAt": "2026-12-17T18:32:15.445Z",
+    "durationMs": 2796,
+    "output": [
+      {
+        "stream": "note",
+        "text": "Loading a small sample database into schema DEMO_SAMPLE",
+        "at": 117
+      },
+      {
+        "stream": "note",
+        "text": "$ npx prisma contract infer --output src/prisma/inferred.prisma",
+        "at": 653
+      },
+      {
+        "stream": "stderr",
+        "text": "▸ Connecting to database...",
+        "at": 1915
+      },
+      {
+        "stream": "stderr",
+        "text": "✔ Connecting to database...",
+        "at": 2061
+      },
+      {
+        "stream": "stderr",
+        "text": "▸ Introspecting database schema...",
+        "at": 2061
+      },
+      {
+        "stream": "stderr",
+        "text": "✔ Introspecting database schema...",
+        "at": 2553
+      },
+      {
+        "stream": "stderr",
+        "text": "│  database:  db2://****:****@127.0.0.1:50001/TESTDB?CurrentSchema=DEMO_SAMPLE",
+        "at": 2567
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 2567
+      },
+      {
+        "stream": "stderr",
+        "text": "✔ Contract written to src/prisma/inferred.prisma",
+        "at": 2567
+      },
+      {
+        "stream": "stdout",
+        "text": "src/prisma/inferred.prisma",
+        "at": 2568
+      },
+      {
+        "stream": "stderr",
+        "text": "Prisma agent skills are out of date (installed @prisma/orm-postgres 8.0.0-rc.28, synced none). Run: prisma skills sync",
+        "at": 2604
+      }
+    ],
+    "files": {
+      "src/prisma/inferred.prisma": "// use prisma-8\n// Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.\n\nmodel Act {\n  actno       Smallint           @id(map: \"SQL261217183215740\") @map(\"ACTNO\")\n  actkwd      Char(6)            @map(\"ACTKWD\")\n  actdesc     String(length: 20) @map(\"ACTDESC\")\n  empprojacts Empprojact[]\n  projacts    Projact[]\n\n  @@map(\"ACT\")\n}\n\nmodel Customer {\n  cid            BigInt              @id(map: \"SQL261217183215910\") @map(\"CID\")\n  custname       String(length: 40)  @map(\"CUSTNAME\")\n  city           String(length: 30)? @map(\"CITY\")\n  country        String(length: 30)? @map(\"COUNTRY\")\n  purchaseorders Purchaseorder[]\n\n  @@map(\"CUSTOMER\")\n}\n\nmodel Department {\n  deptno    Char(3)            @id(map: \"SQL261217183215620\") @map(\"DEPTNO\")\n  deptname  String(length: 36) @map(\"DEPTNAME\")\n  mgrno     Char(6)?           @map(\"MGRNO\")\n  admrdept  Char(3)            @map(\"ADMRDEPT\")\n  location  Char(16)?          @map(\"LOCATION\")\n  employees Employee[]\n  projects  Project[]\n\n  @@map(\"DEPARTMENT\")\n}\n\nmodel Employee {\n  empno       Char(6)            @id(map: \"SQL261217183215650\") @map(\"EMPNO\")\n  firstnme    String(length: 12) @map(\"FIRSTNME\")\n  lastname    String(length: 15) @map(\"LASTNAME\")\n  workdept    Char(3)?           @map(\"WORKDEPT\")\n  job         Char(8)?           @map(\"JOB\")\n  hiredate    Date?              @map(\"HIREDATE\")\n  salary      Decimal(9, 2)?     @map(\"SALARY\")\n  empprojacts Empprojact[]\n  projects    Project[]\n  department  Department?        @relation(fields: [workdept], references: [deptno], map: \"SQL261217183215660\", index: false)\n\n  @@map(\"EMPLOYEE\")\n}\n\nmodel Project {\n  projno      Char(6)            @id(map: \"SQL261217183215690\") @map(\"PROJNO\")\n  projname    String(length: 24) @map(\"PROJNAME\")\n  deptno      Char(3)            @map(\"DEPTNO\")\n  respemp     Char(6)            @map(\"RESPEMP\")\n  prstdate    Date?              @map(\"PRSTDATE\")\n  prendate    Date?              @map(\"PRENDATE\")\n  empprojacts Empprojact[]\n  projacts    Projact[]\n  department  Department         @relation(fields: [deptno], references: [deptno], map: \"SQL261217183215700\", index: false)\n  employee    Employee           @relation(fields: [respemp], references: [empno], map: \"SQL261217183215710\", index: false)\n\n  @@map(\"PROJECT\")\n}\n\nmodel Empprojact {\n  empno    Char(6)        @map(\"EMPNO\")\n  projno   Char(6)        @map(\"PROJNO\")\n  actno    Smallint       @map(\"ACTNO\")\n  emptime  Decimal(5, 2)? @map(\"EMPTIME\")\n  emstdate Date           @map(\"EMSTDATE\")\n  employee Employee       @relation(fields: [empno], references: [empno], map: \"SQL261217183215840\", index: \"SQL261217183215830\")\n  project  Project        @relation(fields: [projno], references: [projno], map: \"SQL261217183215850\", index: false)\n  act      Act            @relation(fields: [actno], references: [actno], map: \"SQL261217183215860\", index: false)\n\n  @@id([empno, projno, actno, emstdate], map: \"SQL261217183215830\")\n  @@map(\"EMPPROJACT\")\n}\n\nmodel Product {\n  pid   String(length: 10) @id(map: \"SQL261217183215950\") @map(\"PID\")\n  name  String(length: 60) @map(\"NAME\")\n  price Decimal(10, 2)?    @map(\"PRICE\")\n\n  @@map(\"PRODUCT\")\n}\n\nmodel Projact {\n  projno   Char(6)        @map(\"PROJNO\")\n  actno    Smallint       @map(\"ACTNO\")\n  acstaff  Decimal(5, 2)? @map(\"ACSTAFF\")\n  acstdate Date           @map(\"ACSTDATE\")\n  acendate Date?          @map(\"ACENDATE\")\n  project  Project        @relation(fields: [projno], references: [projno], map: \"SQL261217183215780\", index: \"SQL261217183215770\")\n  act      Act            @relation(fields: [actno], references: [actno], map: \"SQL261217183215790\", index: false)\n\n  @@id([projno, actno, acstdate], map: \"SQL261217183215770\")\n  @@map(\"PROJACT\")\n}\n\nmodel Purchaseorder {\n  poid      BigInt             @id(map: \"SQL261217183215990\") @map(\"POID\")\n  status    String(length: 10) @map(\"STATUS\")\n  custid    BigInt             @map(\"CUSTID\")\n  orderdate Date?              @map(\"ORDERDATE\")\n  total     Decimal(10, 2)?    @map(\"TOTAL\")\n  customer  Customer           @relation(fields: [custid], references: [cid], map: \"SQL261217183216000\", index: false)\n\n  @@map(\"PURCHASEORDER\")\n}\n\n// WARNING: This table has no primary key in the database\nmodel Sales {\n  salesDate   Date?               @map(\"SALES_DATE\")\n  salesPerson String(length: 15)? @map(\"SALES_PERSON\")\n  region      String(length: 15)? @map(\"REGION\")\n  sales       Int?                @map(\"SALES\")\n\n  @@map(\"SALES\")\n}\n"
+    },
+    "data": {
+      "schema": "DEMO_SAMPLE",
+      "tables": [
+        {
+          "name": "ACT",
+          "columns": 3
+        },
+        {
+          "name": "CUSTOMER",
+          "columns": 4
+        },
+        {
+          "name": "DEPARTMENT",
+          "columns": 5
+        },
+        {
+          "name": "EMPLOYEE",
+          "columns": 7
+        },
+        {
+          "name": "EMPPROJACT",
+          "columns": 5
+        },
+        {
+          "name": "PRODUCT",
+          "columns": 3
+        },
+        {
+          "name": "PROJACT",
+          "columns": 5
+        },
+        {
+          "name": "PROJECT",
+          "columns": 6
+        },
+        {
+          "name": "PURCHASEORDER",
+          "columns": 5
+        },
+        {
+          "name": "SALES",
+          "columns": 4
+        }
+      ]
+    }
+  }
+}

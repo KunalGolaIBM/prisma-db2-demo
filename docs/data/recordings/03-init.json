@@ -1,0 +1,192 @@
+{
+  "story": "bookshop",
+  "step": "init",
+  "recordedAt": "2026-12-17T18:32:20.565Z",
+  "db2Version": "12.1.6.0",
+  "packageSource": "tarball",
+  "versions": {
+    "node": "25.0.0"
+  },
+  "result": {
+    "id": "init",
+    "ok": true,
+    "startedAt": "2026-12-17T18:31:28.914Z",
+    "durationMs": 1347,
+    "output": [
+      {
+        "stream": "note",
+        "text": "$ npx prisma orm init --target prisma-ibm-db2 --authoring psl --skip-install --yes",
+        "at": 0
+      },
+      {
+        "stream": "stderr",
+        "text": "│  target:     prisma-ibm-db2",
+        "at": 908
+      },
+      {
+        "stream": "stderr",
+        "text": "│  authoring:  psl",
+        "at": 908
+      },
+      {
+        "stream": "stderr",
+        "text": "│  schema:     src/prisma/contract.prisma",
+        "at": 908
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 908
+      },
+      {
+        "stream": "stderr",
+        "text": "written",
+        "at": 908
+      },
+      {
+        "stream": "stderr",
+        "text": "├─ src/prisma/contract.prisma",
+        "at": 908
+      },
+      {
+        "stream": "stderr",
+        "text": "├─ prisma.config.ts",
+        "at": 908
+      },
+      {
+        "stream": "stderr",
+        "text": "├─ src/prisma/db.ts",
+        "at": 908
+      },
+      {
+        "stream": "stderr",
+        "text": "├─ prisma-8.md",
+        "at": 908
+      },
+      {
+        "stream": "stderr",
+        "text": "├─ .env.example",
+        "at": 908
+      },
+      {
+        "stream": "stderr",
+        "text": "├─ tsconfig.json",
+        "at": 909
+      },
+      {
+        "stream": "stderr",
+        "text": "├─ .gitignore",
+        "at": 909
+      },
+      {
+        "stream": "stderr",
+        "text": "├─ .gitattributes",
+        "at": 909
+      },
+      {
+        "stream": "stderr",
+        "text": "└─ package.json",
+        "at": 909
+      },
+      {
+        "stream": "stderr",
+        "text": "",
+        "at": 909
+      },
+      {
+        "stream": "stderr",
+        "text": "✔ Done. Open prisma-8.md to get started.",
+        "at": 909
+      },
+      {
+        "stream": "stderr",
+        "text": "→ Install the project dependencies with your package manager: prisma-ibm-db2@file:prisma-ibm-db2-0.1.0.tgz, @prisma/orm-family-sql@8.0.0-rc.28, @prisma/orm-framework@8.0.0-rc.28, @prisma/orm-toolchain@8.0.0-rc.28, dotenv, ibm_db (and prisma@latest as development dependencies)",
+        "at": 909
+      },
+      {
+        "stream": "stderr",
+        "text": "→ Set DATABASE_URL in your environment (export it or add it to .env)",
+        "at": 909
+      },
+      {
+        "stream": "stderr",
+        "text": "→ Emit the contract: prisma contract emit",
+        "at": 909
+      },
+      {
+        "stream": "stderr",
+        "text": "→ Edit your schema at src/prisma/contract.prisma, then emit again",
+        "at": 909
+      },
+      {
+        "stream": "stderr",
+        "text": "→ Open prisma-8.md for a quick reference on writing your first typed query",
+        "at": 909
+      },
+      {
+        "stream": "stderr",
+        "text": "→ Set up the Prisma agent skills for your coding agent: prisma init",
+        "at": 909
+      },
+      {
+        "stream": "stdout",
+        "text": "src/prisma/contract.prisma",
+        "at": 909
+      },
+      {
+        "stream": "stdout",
+        "text": "prisma.config.ts",
+        "at": 909
+      },
+      {
+        "stream": "stdout",
+        "text": "src/prisma/db.ts",
+        "at": 909
+      },
+      {
+        "stream": "stdout",
+        "text": "prisma-8.md",
+        "at": 909
+      },
+      {
+        "stream": "stdout",
+        "text": ".env.example",
+        "at": 909
+      },
+      {
+        "stream": "stdout",
+        "text": "tsconfig.json",
+        "at": 909
+      },
+      {
+        "stream": "stdout",
+        "text": ".gitignore",
+        "at": 909
+      },
+      {
+        "stream": "stdout",
+        "text": ".gitattributes",
+        "at": 909
+      },
+      {
+        "stream": "stdout",
+        "text": "package.json",
+        "at": 909
+      },
+      {
+        "stream": "stderr",
+        "text": "Prisma agent skills are out of date (installed @prisma/orm-postgres 8.0.0-rc.28, synced none). Run: prisma skills sync",
+        "at": 1303
+      },
+      {
+        "stream": "note",
+        "text": "Copied the bookshop data model and code over the starter files",
+        "at": 1347
+      }
+    ],
+    "files": {
+      "prisma.config.ts": "import 'dotenv/config';\nimport { definePrismaConfig } from 'prisma/config';\nimport { defineConfig as ormConfig } from 'prisma-ibm-db2/config';\n\nexport default definePrismaConfig({\n  orm: ormConfig({\n    // CONTRACT=v2 points the tools at the contract with book ratings.\n    contract:\n      process.env['CONTRACT'] === 'v2' ? './src/prisma/contract-v2.prisma' : './src/prisma/contract.prisma',\n    db: { connection: process.env['DATABASE_URL'] ?? '' },\n  }),\n});\n",
+      "src/prisma/contract.prisma": "// use prisma-8\n\nmodel Author {\n  id    Int    @id @default(autoincrement())\n  name  String @unique\n  books Book[]\n}\n\nmodel Book {\n  id         Int         @id @default(autoincrement())\n  isbn       String      @unique\n  title      String\n  priceCents Int\n  stock      Int\n  author     Author      @relation(fields: [authorId], references: [id])\n  authorId   Int\n  lines      OrderLine[]\n}\n\nmodel Customer {\n  id     Int     @id @default(autoincrement())\n  email  String  @unique\n  name   String\n  orders Order[]\n}\n\nmodel Order {\n  id         Int         @id @default(autoincrement())\n  customer   Customer    @relation(fields: [customerId], references: [id])\n  customerId Int\n  createdAt  DateTime    @default(now())\n  totalCents Int\n  lines      OrderLine[]\n}\n\nmodel OrderLine {\n  id         Int   @id @default(autoincrement())\n  order      Order @relation(fields: [orderId], references: [id], onDelete: Cascade)\n  orderId    Int\n  book       Book  @relation(fields: [bookId], references: [id])\n  bookId     Int\n  quantity   Int\n  priceCents Int\n}\n"
+    }
+  }
+}

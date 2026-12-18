@@ -1,0 +1,319 @@
+{
+  "story": "bookshop",
+  "step": "shop",
+  "recordedAt": "2026-12-17T18:32:20.565Z",
+  "db2Version": "12.1.6.0",
+  "packageSource": "tarball",
+  "versions": {
+    "node": "25.0.0"
+  },
+  "result": {
+    "id": "shop",
+    "ok": true,
+    "startedAt": "2026-12-17T18:31:54.587Z",
+    "durationMs": 1448,
+    "output": [
+      {
+        "stream": "note",
+        "text": "$ npm start",
+        "at": 1
+      },
+      {
+        "stream": "stdout",
+        "text": "",
+        "at": 126
+      },
+      {
+        "stream": "stdout",
+        "text": "> start",
+        "at": 126
+      },
+      {
+        "stream": "stdout",
+        "text": "> node src/server.ts",
+        "at": 126
+      },
+      {
+        "stream": "stdout",
+        "text": "",
+        "at": 126
+      },
+      {
+        "stream": "stdout",
+        "text": "Db2 Books is open at http://127.0.0.1:8096",
+        "at": 647
+      },
+      {
+        "stream": "note",
+        "text": "The shop is open at http://127.0.0.1:8096",
+        "at": 1448
+      }
+    ],
+    "data": {
+      "url": "http://127.0.0.1:8096"
+    }
+  },
+  "exchanges": [
+    {
+      "action": "GET /api/books",
+      "request": {
+        "method": "GET",
+        "path": "/api/books"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "books": [
+            {
+              "id": 4,
+              "title": "A Field Guide to Clouds",
+              "author": "Jonas Lindqvist",
+              "priceCents": 2200,
+              "stock": 5
+            },
+            {
+              "id": 2,
+              "title": "Maps of Nowhere",
+              "author": "Mira Okafor",
+              "priceCents": 1850,
+              "stock": 8
+            },
+            {
+              "id": 5,
+              "title": "Salt and Signal",
+              "author": "Priya Raman",
+              "priceCents": 1575,
+              "stock": 10
+            },
+            {
+              "id": 6,
+              "title": "The Last Copy",
+              "author": "Priya Raman",
+              "priceCents": 1999,
+              "stock": 1
+            },
+            {
+              "id": 1,
+              "title": "The Quiet Harbour",
+              "author": "Mira Okafor",
+              "priceCents": 1299,
+              "stock": 12
+            },
+            {
+              "id": 3,
+              "title": "Winter Ledger",
+              "author": "Jonas Lindqvist",
+              "priceCents": 999,
+              "stock": 20
+            }
+          ]
+        }
+      },
+      "activity": [
+        {
+          "id": 4,
+          "at": "2026-12-17T18:31:59.782Z",
+          "requestId": "25720376-f8a4-4e14-9bd8-012040871149",
+          "kind": "request",
+          "title": "Browser asked: GET /books"
+        },
+        {
+          "id": 5,
+          "at": "2026-12-17T18:31:59.827Z",
+          "requestId": "25720376-f8a4-4e14-9bd8-012040871149",
+          "kind": "sql",
+          "title": "SELECT from LATERAL",
+          "detail": "SELECT \"Book\".\"authorId\", \"Book\".\"id\", \"Book\".\"isbn\", \"Book\".\"priceCents\", \"Book\".\"stock\", \"Book\".\"title\", (SELECT COALESCE(JSON_ARRAYAGG(JSON_OBJECT(KEY 'id' VALUE \"author__rows\".\"id\", KEY 'name' VALUE \"author__rows\".\"name\") FORMAT JSON), '[]') AS \"author\" FROM LATERAL (SELECT \"Author\".\"id\", \"Author\".\"name\" FROM \"Author\" WHERE \"Author\".\"id\" = \"Book\".\"authorId\") AS \"author__rows\") AS \"author\" FROM \"Book\" ORDER BY \"Book\".\"title\" ASC",
+          "durationMs": 43,
+          "rows": 6
+        },
+        {
+          "id": 6,
+          "at": "2026-12-17T18:31:59.827Z",
+          "requestId": "25720376-f8a4-4e14-9bd8-012040871149",
+          "kind": "result",
+          "title": "Answered 200"
+        }
+      ]
+    },
+    {
+      "action": "POST /api/orders",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "customerEmail": "ada@example.com",
+          "lines": [
+            {
+              "bookId": 2,
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "orderId": 1,
+          "totalCents": 1850
+        }
+      },
+      "activity": [
+        {
+          "id": 7,
+          "at": "2026-12-17T18:31:59.849Z",
+          "requestId": "4906985b-9f69-4ad1-9496-f2adf487c77d",
+          "kind": "request",
+          "title": "Browser asked: POST /orders"
+        },
+        {
+          "id": 8,
+          "at": "2026-12-17T18:31:59.849Z",
+          "requestId": "4906985b-9f69-4ad1-9496-f2adf487c77d",
+          "kind": "prisma",
+          "title": "Prisma call",
+          "detail": "db.orm.Order.create({ customer: \"ada@example.com\", lines: 1 })"
+        },
+        {
+          "id": 9,
+          "at": "2026-12-17T18:31:59.862Z",
+          "requestId": "4906985b-9f69-4ad1-9496-f2adf487c77d",
+          "kind": "sql",
+          "title": "SELECT from Customer",
+          "detail": "SELECT \"Customer\".\"email\", \"Customer\".\"id\", \"Customer\".\"name\" FROM \"Customer\" WHERE \"Customer\".\"email\" = ? FETCH FIRST 1 ROWS ONLY",
+          "durationMs": 11,
+          "rows": 1
+        },
+        {
+          "id": 10,
+          "at": "2026-12-17T18:31:59.870Z",
+          "requestId": "4906985b-9f69-4ad1-9496-f2adf487c77d",
+          "kind": "sql",
+          "title": "SELECT from Book",
+          "detail": "SELECT \"Book\".\"authorId\", \"Book\".\"id\", \"Book\".\"isbn\", \"Book\".\"priceCents\", \"Book\".\"stock\", \"Book\".\"title\" FROM \"Book\" WHERE \"Book\".\"id\" = ? FETCH FIRST 1 ROWS ONLY",
+          "durationMs": 8,
+          "rows": 1
+        },
+        {
+          "id": 11,
+          "at": "2026-12-17T18:31:59.888Z",
+          "requestId": "4906985b-9f69-4ad1-9496-f2adf487c77d",
+          "kind": "sql",
+          "title": "UPDATE of Book",
+          "detail": "UPDATE \"Book\" SET \"stock\" = ? WHERE (\"Book\".\"id\" = ? AND \"Book\".\"stock\" = ?)",
+          "durationMs": 13,
+          "rows": 1
+        },
+        {
+          "id": 12,
+          "at": "2026-12-17T18:31:59.923Z",
+          "requestId": "4906985b-9f69-4ad1-9496-f2adf487c77d",
+          "kind": "sql",
+          "title": "SELECT from FINAL",
+          "detail": "SELECT \"Order\".\"createdAt\", \"Order\".\"customerId\", \"Order\".\"id\", \"Order\".\"totalCents\" FROM FINAL TABLE (INSERT INTO \"Order\" (\"customerId\", \"totalCents\", \"createdAt\") VALUES (?, ?, CURRENT TIMESTAMP - CURRENT TIMEZONE)) AS \"Order\"",
+          "durationMs": 32,
+          "rows": 1
+        },
+        {
+          "id": 13,
+          "at": "2026-12-17T18:31:59.954Z",
+          "requestId": "4906985b-9f69-4ad1-9496-f2adf487c77d",
+          "kind": "sql",
+          "title": "SELECT from FINAL",
+          "detail": "SELECT \"OrderLine\".\"bookId\", \"OrderLine\".\"id\", \"OrderLine\".\"orderId\", \"OrderLine\".\"priceCents\", \"OrderLine\".\"quantity\" FROM FINAL TABLE (INSERT INTO \"OrderLine\" (\"orderId\", \"bookId\", \"quantity\", \"priceCents\") VALUES (?, ?, ?, ?)) AS \"OrderLine\"",
+          "durationMs": 30,
+          "rows": 1
+        },
+        {
+          "id": 14,
+          "at": "2026-12-17T18:31:59.956Z",
+          "requestId": "4906985b-9f69-4ad1-9496-f2adf487c77d",
+          "kind": "result",
+          "title": "Answered 201"
+        }
+      ]
+    },
+    {
+      "action": "GET /api/books",
+      "request": {
+        "method": "GET",
+        "path": "/api/books"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "books": [
+            {
+              "id": 4,
+              "title": "A Field Guide to Clouds",
+              "author": "Jonas Lindqvist",
+              "priceCents": 2200,
+              "stock": 5
+            },
+            {
+              "id": 2,
+              "title": "Maps of Nowhere",
+              "author": "Mira Okafor",
+              "priceCents": 1850,
+              "stock": 7
+            },
+            {
+              "id": 5,
+              "title": "Salt and Signal",
+              "author": "Priya Raman",
+              "priceCents": 1575,
+              "stock": 10
+            },
+            {
+              "id": 6,
+              "title": "The Last Copy",
+              "author": "Priya Raman",
+              "priceCents": 1999,
+              "stock": 1
+            },
+            {
+              "id": 1,
+              "title": "The Quiet Harbour",
+              "author": "Mira Okafor",
+              "priceCents": 1299,
+              "stock": 12
+            },
+            {
+              "id": 3,
+              "title": "Winter Ledger",
+              "author": "Jonas Lindqvist",
+              "priceCents": 999,
+              "stock": 20
+            }
+          ]
+        }
+      },
+      "activity": [
+        {
+          "id": 15,
+          "at": "2026-12-17T18:31:59.971Z",
+          "requestId": "a3822882-b499-4bb5-adf9-92afa8d1bf66",
+          "kind": "request",
+          "title": "Browser asked: GET /books"
+        },
+        {
+          "id": 16,
+          "at": "2026-12-17T18:31:59.978Z",
+          "requestId": "a3822882-b499-4bb5-adf9-92afa8d1bf66",
+          "kind": "sql",
+          "title": "SELECT from LATERAL",
+          "detail": "SELECT \"Book\".\"authorId\", \"Book\".\"id\", \"Book\".\"isbn\", \"Book\".\"priceCents\", \"Book\".\"stock\", \"Book\".\"title\", (SELECT COALESCE(JSON_ARRAYAGG(JSON_OBJECT(KEY 'id' VALUE \"author__rows\".\"id\", KEY 'name' VALUE \"author__rows\".\"name\") FORMAT JSON), '[]') AS \"author\" FROM LATERAL (SELECT \"Author\".\"id\", \"Author\".\"name\" FROM \"Author\" WHERE \"Author\".\"id\" = \"Book\".\"authorId\") AS \"author__rows\") AS \"author\" FROM \"Book\" ORDER BY \"Book\".\"title\" ASC",
+          "durationMs": 6,
+          "rows": 6
+        },
+        {
+          "id": 17,
+          "at": "2026-12-17T18:31:59.979Z",
+          "requestId": "a3822882-b499-4bb5-adf9-92afa8d1bf66",
+          "kind": "result",
+          "title": "Answered 200"
+        }
+      ]
+    }
+  ]
+}
