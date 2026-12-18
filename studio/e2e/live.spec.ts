@@ -147,6 +147,12 @@ test('live mode: connect and click through all 12 steps', async ({ page }) => {
   const shop10 = page.frameLocator('iframe.shop-frame');
   await expect(shop10.locator('article.book').first()).toBeVisible({ timeout: 30_000 });
   await expect(shop10.locator('article.book .stars').first()).toBeVisible({ timeout: 15_000 });
+  // The shop restarted, and the backend panel must work again: a click shows the four boxes
+  await shop10.locator('article.book', { hasText: 'Winter Ledger' }).getByRole('button', { name: 'Buy 1' }).click();
+  const order10 = page.locator('.request', { hasText: 'POST /orders' }).first();
+  await expect(order10).toBeVisible({ timeout: 20_000 });
+  for (const mark of ['①', '②', '③', '④']) await expect(order10).toContainText(mark);
+  await expect(order10.locator('.hop.result')).toContainText('Answered 201');
   const books = (await (await page.request.get(`${base}/shop/api/books`)).json()).books as Record<string, unknown>[];
   expect(books.every((b) => typeof b['rating'] === 'number')).toBe(true);
   await next(page);
@@ -161,7 +167,7 @@ test('live mode: connect and click through all 12 steps', async ({ page }) => {
   // Step 12
   await expect(page.locator('#headline')).toContainText('Developers can now pick Db2');
   await expect(page.locator('#next-btn')).toBeHidden();
-  await expect(page.locator('#stepnav li.done')).toHaveCount(9);
+  await expect(page.locator('#stepnav li.done')).toHaveCount(11); // nine steps that run something, plus Safe by default and What's next
 
   expect(problems).toEqual([]);
 });
