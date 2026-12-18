@@ -24,7 +24,7 @@ function toStatic(html: string): string {
  * Builds the static Tour site into `outDir` from the recordings in `recordingsDir`.
  * Throws, and writes nothing, when a step has no recording or a recording holds a secret.
  */
-export async function buildTour(recordingsDir: string, outDir: string): Promise<void> {
+export async function buildTour(recordingsDir: string, outDir: string, options: { keepOthers?: boolean } = {}): Promise<void> {
   if (!existsSync(recordingsDir)) throw new Error(`There is no recordings folder at ${recordingsDir}. Record the steps in Live mode first.`);
   const recordings = await loadRecordings(recordingsDir);
   if (recordings.length === 0) throw new Error(`The recordings folder ${recordingsDir} has no recordings. Record the steps in Live mode first.`);
@@ -34,7 +34,10 @@ export async function buildTour(recordingsDir: string, outDir: string): Promise<
   }
   for (const rec of recordings) assertNoSecrets(rec, []);
 
-  rmSync(outDir, { recursive: true, force: true });
+  if (options.keepOthers) {
+    // A folder that also holds other files (the repository's docs): replace only what the tour made.
+    for (const name of ['index.html', 'demo.html', 'tour.js', 'studio.css', 'data', 'shop']) rmSync(join(outDir, name), { recursive: true, force: true });
+  } else rmSync(outDir, { recursive: true, force: true });
   mkdirSync(join(outDir, 'data', 'recordings'), { recursive: true });
   mkdirSync(join(outDir, 'shop'), { recursive: true });
 
@@ -50,14 +53,16 @@ export async function buildTour(recordingsDir: string, outDir: string): Promise<
   // The shop is the same files as in Live mode; its address for the backend says "answer from the recordings".
   writeFileSync(join(outDir, 'shop', 'index.html'), readFileSync(join(shopDir, 'index.html'), 'utf8').replace('name="api-base" content="/api"', 'name="api-base" content="tour:"'));
   cpSync(join(shopDir, 'shop.css'), join(outDir, 'shop', 'shop.css'));
+  if (options.keepOthers) writeFileSync(join(outDir, '.nojekyll'), ''); // GitHub Pages: serve the files as they are
   writeFileSync(join(outDir, 'shop', 'shop.js'), transformSync(readFileSync(join(shopDir, 'shop.ts'), 'utf8'), { loader: 'ts', format: 'esm' }).code);
 }
 
 if (import.meta.main) {
-  const recordingsDir = resolve(process.argv[2] ?? join(here, 'recordings', 'bookshop'));
-  const outDir = resolve(process.argv[3] ?? join(here, 'dist-tour'));
+  const paths = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+  const recordingsDir = resolve(paths[0] ?? join(here, 'recordings', 'bookshop'));
+  const outDir = resolve(paths[1] ?? join(here, 'dist-tour'));
   try {
-    await buildTour(recordingsDir, outDir);
+    await buildTour(recordingsDir, outDir, { keepOthers: process.argv.includes('--keep-others') });
     console.log(`The tour is ready in ${outDir}`);
   } catch (error) {
     console.error(`The tour was not built. ${error instanceof Error ? error.message : error}`);

@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "build:web": "esbuild web/*.ts --bundle --outdir=web/dist --format=esm --target=es2022 --sourcemap",
     "test:e2e": "npm run build:web && playwright test",
-    "build:tour": "node build-tour.ts"
+    "build:tour": "node build-tour.ts",
+    "build:tour:docs": "node build-tour.ts recordings/bookshop ../docs --keep-others"
   },
   "dependencies": {
     "express": "^5.1.0",
